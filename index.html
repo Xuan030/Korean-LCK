@@ -97,7 +97,7 @@
       min-height: 100vh;
       background: var(--bg-gradient);
       color: var(--text-main);
-      padding: 16px 12px 50px;
+      padding: 16px 12px 60px;
       transition: background 0.4s ease;
     }
 
@@ -122,7 +122,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center;
+      object-position: center top;
       display: block;
     }
     .cover-placeholder {
@@ -264,7 +264,7 @@
       padding: 12px;
       border-radius: 14px;
       box-shadow: var(--card-shadow);
-      margin-bottom: 16px;
+      margin-bottom: 60px; /* 拉大搜尋框與單字卡之間的距離，讓 Q 版小圖有空間探出 */
     }
 
     .toolbar input[type="text"] {
@@ -289,21 +289,21 @@
       outline: none;
     }
 
-    /* 電腦版：單張卡片加寬（一排約 3 張） */
+    /* 電腦版：單張卡片加寬，垂直間距拉大配合壓在邊線上的大 Q 版小圖 */
     .card-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 22px 18px;
-      padding-top: 10px;
+      gap: 58px 20px;
+      padding-top: 8px;
     }
 
-    /* 手機版：放寬卡片（兩邊空隙大幅縮減）、整體緊湊 */
+    /* 手機版：放寬卡片、拉開卡片間距 */
     @media (max-width: 600px) {
       .card-grid {
         grid-template-columns: 1fr;
         max-width: 100%;
-        padding: 10px 2px 0;
-        gap: 18px;
+        padding: 8px 2px 0;
+        gap: 58px;
       }
     }
 
@@ -315,7 +315,7 @@
       overflow: visible;
       display: flex;
       flex-direction: column;
-      border: 1.5px solid var(--border);
+      border: 2px solid var(--border);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .card:hover {
@@ -323,7 +323,7 @@
       box-shadow: 0 10px 24px rgba(51, 60, 68, 0.12);
     }
 
-        /* === T1 選手專屬粗邊框 + 莫蘭迪卡片底色 === */
+    /* === T1 選手專屬粗邊框 + 莫蘭迪卡片底色 === */
     .card[data-player="doran"] {
       border: 3px solid #ba8966;
       background: #faf3ec;
@@ -345,19 +345,18 @@
       background: #faf6ef;
     }
 
-    /* 右上角趴在邊框上的 Q 版去背小貼紙（固定位置、稍微放大） */
+    /* 右上角放大 2 倍、完全壓在邊線上的 Q 版去背小貼紙 */
     .player-sticker-img {
       position: absolute;
-      top: -22px;
-      right: 10px;
-      width: 52px;
-      height: 52px;
+      top: -48px;
+      right: 8px;
+      width: 96px;
+      height: 96px;
       object-fit: contain;
       z-index: 6;
       pointer-events: none;
-      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.18));
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
     }
-
 
     .card-img {
       width: 100%;
@@ -366,7 +365,7 @@
       background: rgba(0, 0, 0, 0.03);
       display: block;
       cursor: zoom-in;
-      border-radius: 12px 12px 0 0;
+      border-radius: 11px 11px 0 0;
       transition: opacity 0.2s;
     }
     .card-img:hover { opacity: 0.92; }
@@ -376,10 +375,10 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
-    .card-badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding-right: 42px; }
+    .card-badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
     .card-category { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 16px; background: rgba(107, 129, 140, 0.12); color: var(--primary); }
     .card-abbr-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 16px; background: var(--abbr-bg); color: var(--abbr-text); }
     .card-var-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 16px; background: var(--var-bg); color: var(--var-text); }
@@ -399,27 +398,62 @@
     .card-meaning { font-size: 0.94rem; font-weight: 600; color: var(--text-main); opacity: 0.88; line-height: 1.3; }
     .card-origin { font-size: 0.8rem; color: var(--text-muted); }
 
-    /* 泡泡對話氣泡風格例句區 */
-    .card-note {
-      font-size: 0.79rem;
-      color: var(--text-muted);
-      background: rgba(0, 0, 0, 0.035);
-      padding: 7px 10px;
-      border-radius: 4px 12px 12px 12px;
-      margin-top: 4px;
-      line-height: 1.42;
-      white-space: pre-wrap;
+    /* === 聊天室對話泡泡風格例句區（頭貼在氣泡外 + 氣泡左小尖角） === */
+    .card-note-row {
       display: flex;
       align-items: flex-start;
-      gap: 6px;
+      gap: 10px;
+      margin-top: 6px;
     }
-    .card[data-player="doran"] .card-note { background: rgba(186, 137, 102, 0.11); color: #5e4431; }
-    .card[data-player="oner"]  .card-note { background: rgba(214, 152, 96, 0.12); color: #664424; }
-    .card[data-player="faker"] .card-note { background: rgba(74, 88, 105, 0.09); color: #2f3b4a; }
-    .card[data-player="peyz"]  .card-note { background: rgba(116, 140, 158, 0.11); color: #364a59; }
-    .card[data-player="keria"] .card-note { background: rgba(196, 174, 142, 0.15); color: #574a37; }
-    .note-avatar-img { width: 22px; height: 22px; object-fit: contain; flex-shrink: 0; margin-top: 1px; }
-    .note-text { flex: 1; }
+    .note-avatar-emoji {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1.5px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+    .note-bubble {
+      position: relative;
+      flex: 1;
+      font-size: 0.8rem;
+      color: var(--text-main);
+      background: #ffffff;
+      padding: 8px 12px;
+      border-radius: 4px 14px 14px 14px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+    .note-bubble.has-tail::before {
+      content: "";
+      position: absolute;
+      left: -7px;
+      top: 10px;
+      width: 0;
+      height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-right: 7px solid #ffffff;
+      filter: drop-shadow(-1px 0 0 rgba(0, 0, 0, 0.06));
+    }
+
+    .card[data-player="doran"] .note-bubble { background: #fff9f3; border-color: rgba(186, 137, 102, 0.25); color: #5e4431; }
+    .card[data-player="doran"] .note-bubble.has-tail::before { border-right-color: #fff9f3; }
+    .card[data-player="oner"] .note-bubble { background: #fffaf4; border-color: rgba(214, 152, 96, 0.28); color: #664424; }
+    .card[data-player="oner"] .note-bubble.has-tail::before { border-right-color: #fffaf4; }
+    .card[data-player="faker"] .note-bubble { background: #f8fafc; border-color: rgba(74, 88, 105, 0.22); color: #2f3b4a; }
+    .card[data-player="faker"] .note-bubble.has-tail::before { border-right-color: #f8fafc; }
+    .card[data-player="peyz"] .note-bubble { background: #f7fafc; border-color: rgba(116, 140, 158, 0.25); color: #364a59; }
+    .card[data-player="peyz"] .note-bubble.has-tail::before { border-right-color: #f7fafc; }
+    .card[data-player="keria"] .note-bubble { background: #fffcf7; border-color: rgba(196, 174, 142, 0.32); color: #574a37; }
+    .card[data-player="keria"] .note-bubble.has-tail::before { border-right-color: #fffcf7; }
 
     .card-footer {
       padding: 7px 12px;
@@ -762,13 +796,13 @@
       measurementId: "G-MG8551F3CX"
     };
 
-    // === T1 選手標籤識別設定 ===
+    // === T1 選手標籤識別設定（右上角用去背 PNG；左邊泡泡頭貼用動物 Emoji） ===
     const PLAYER_THEMES = [
-      { key: 'doran', img: 'DORAN.PNG', label: 'Doran', match: ['doran', '도란'] },
-      { key: 'oner',  img: 'ONER.PNG',  label: 'Oner',  match: ['oner', '오너'] },
-      { key: 'faker', img: 'FAKER.PNG', label: 'Faker', match: ['faker', '페이커'] },
-      { key: 'peyz',  img: 'PEYZ.PNG',  label: 'Peyz',  match: ['peyz', '페이즈'] },
-      { key: 'keria', img: 'KERIA.PNG', label: 'Keria', match: ['keria', '케리아'] }
+      { key: 'doran', img: 'DORAN.png', emoji: '🐿️', label: 'Doran', match: ['doran', '도란', '多蘭', '蘭子', '蘭蘭'] },
+      { key: 'oner',  img: 'ONER.png',  emoji: '🐯', label: 'Oner',  match: ['oner', '오너', '大o', '炫竣'] },
+      { key: 'faker', img: 'FAKER.png', emoji: '🐈‍⬛', label: 'Faker', match: ['faker', '페이커', '李哥', '相赫'] },
+      { key: 'peyz',  img: 'PEYZ.png',  emoji: '🐨', label: 'Peyz',  match: ['peyz', '페이즈', '太子', '小佩'] },
+      { key: 'keria', img: 'KERIA.png', emoji: '🐶', label: 'Keria', match: ['keria', '케리아', '小k', '岷析'] }
     ];
 
     function detectPlayerFromTags(tags) {
@@ -857,7 +891,6 @@
         dot.classList.toggle('active', dot.dataset.theme === state.theme);
       });
 
-      // 套用封面圖
       const banner = document.getElementById('coverBanner');
       const coverImg = document.getElementById('coverImg');
       const placeholder = document.getElementById('coverPlaceholder');
@@ -1027,7 +1060,7 @@
       if (!isCroppedLocal || !cropState.modified || !cropImg.naturalWidth) return currentImageData;
       const vw = cropViewport.clientWidth;
       const vh = cropViewport.clientHeight;
-      const outScale = 2; // 輸出 2x 解析度保持清晰
+      const outScale = 2;
       const canvas = document.createElement('canvas');
       canvas.width = vw * outScale;
       canvas.height = vh * outScale;
@@ -1088,8 +1121,13 @@
 
         const tagsHtml = cardTags.map(t => `<span class="card-tag-badge" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</span>`).join('');
         const stickerHtml = player ? `<img class="player-sticker-img" src="${player.img}" alt="${player.label}">` : '';
+
+        // 聊天室對話泡泡結構：頭貼在氣泡外左側 + 氣泡帶尖角
         const noteHtml = card.note
-          ? `<div class="card-note">${player ? `<img class="note-avatar-img" src="${player.img}" alt="${player.label}">` : ''}<div class="note-text">${escapeHtml(card.note)}</div></div>`
+          ? `<div class="card-note-row">
+              ${player ? `<div class="note-avatar-emoji">${player.emoji}</div>` : ''}
+              <div class="note-bubble ${player ? 'has-tail' : ''}">${escapeHtml(card.note)}</div>
+            </div>`
           : '';
 
         el.innerHTML = `
