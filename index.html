@@ -107,7 +107,7 @@
     .cover-banner {
       position: relative;
       width: 100%;
-      height: 220px;
+      height: 320px;
       border-radius: 18px;
       overflow: hidden;
       margin-bottom: 18px;
@@ -323,25 +323,41 @@
       box-shadow: 0 10px 24px rgba(51, 60, 68, 0.12);
     }
 
-    /* === T1 選手專屬莫蘭迪細邊框 === */
-    .card[data-player="doran"] { border-color: rgba(186, 137, 102, 0.55); }
-    .card[data-player="oner"]  { border-color: rgba(214, 152, 96, 0.55); }
-    .card[data-player="faker"] { border-color: rgba(74, 88, 105, 0.5); }
-    .card[data-player="peyz"]  { border-color: rgba(116, 140, 158, 0.55); }
-    .card[data-player="keria"] { border-color: rgba(196, 174, 142, 0.65); }
+        /* === T1 選手專屬粗邊框 + 莫蘭迪卡片底色 === */
+    .card[data-player="doran"] {
+      border: 3px solid #ba8966;
+      background: #faf3ec;
+    }
+    .card[data-player="oner"] {
+      border: 3px solid #d69860;
+      background: #fcf4ea;
+    }
+    .card[data-player="faker"] {
+      border: 3px solid #4a5869;
+      background: #f0f3f7;
+    }
+    .card[data-player="peyz"] {
+      border: 3px solid #748c9e;
+      background: #f1f5f8;
+    }
+    .card[data-player="keria"] {
+      border: 3px solid #c4ae8e;
+      background: #faf6ef;
+    }
 
-    /* 右上角趴在邊框上的 Q 版去背小貼紙 */
+    /* 右上角趴在邊框上的 Q 版去背小貼紙（固定位置、稍微放大） */
     .player-sticker-img {
       position: absolute;
-      top: -18px;
-      right: 8px;
-      width: 46px;
-      height: 46px;
+      top: -22px;
+      right: 10px;
+      width: 52px;
+      height: 52px;
       object-fit: contain;
       z-index: 6;
       pointer-events: none;
       filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.18));
     }
+
 
     .card-img {
       width: 100%;
@@ -746,13 +762,13 @@
       measurementId: "G-MG8551F3CX"
     };
 
-    // === T1 選手標籤識別設定（對應 GitHub 上的全大寫 PNG 檔名） ===
+    // === T1 選手標籤識別設定 ===
     const PLAYER_THEMES = [
-      { key: 'doran', img: 'DORAN.png', label: 'Doran', match: ['doran', '도란', '多蘭', '蘭子', '蘭蘭'] },
-      { key: 'oner',  img: 'ONER.png',  label: 'Oner',  match: ['oner', '오너', '大o', '炫竣'] },
-      { key: 'faker', img: 'FAKER.png', label: 'Faker', match: ['faker', '페이커', '李哥', '相赫'] },
-      { key: 'peyz',  img: 'PEYZ.png',  label: 'Peyz',  match: ['peyz', '페이즈', '太子', '小佩'] },
-      { key: 'keria', img: 'KERIA.png', label: 'Keria', match: ['keria', '케리아', '小k', '岷析'] }
+      { key: 'doran', img: 'DORAN.PNG', label: 'Doran', match: ['doran', '도란'] },
+      { key: 'oner',  img: 'ONER.PNG',  label: 'Oner',  match: ['oner', '오너'] },
+      { key: 'faker', img: 'FAKER.PNG', label: 'Faker', match: ['faker', '페이커'] },
+      { key: 'peyz',  img: 'PEYZ.PNG',  label: 'Peyz',  match: ['peyz', '페이즈'] },
+      { key: 'keria', img: 'KERIA.PNG', label: 'Keria', match: ['keria', '케리아'] }
     ];
 
     function detectPlayerFromTags(tags) {
