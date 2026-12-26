@@ -360,7 +360,7 @@
     /* 右上角放大 2 倍、完全壓在邊線上的 Q 版去背小貼紙 */
     .player-sticker-img {
       position: absolute;
-      top: -99px;
+      top: -105px;
       right: 8px;
       width: 110px;
       height: 110px;
@@ -409,6 +409,18 @@
     .card-word { font-size: 1.24rem; font-weight: 800; color: var(--text-main); line-height: 1.25; }
     .card-meaning { font-size: 0.94rem; font-weight: 600; color: var(--text-main); opacity: 0.88; line-height: 1.3; }
     .card-origin { font-size: 0.8rem; color: var(--text-muted); }
+    .card-remark {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      white-space: pre-wrap;
+      margin-top: 4px;
+      padding: 6px 9px;
+      border-left: 3px solid rgba(107, 129, 140, 0.35);
+      background: rgba(0, 0, 0, 0.025);
+      border-radius: 0 6px 6px 0;
+    }
+
 
     /* === 聊天室對話泡泡風格例句區（頭貼在氣泡外 + 氣泡左小尖角） === */
     .card-note-row {
@@ -747,6 +759,10 @@
         <div class="form-group">
           <label>例句</label>
           <textarea id="noteInput" placeholder="可紀錄使用情境或例句..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>備註</label>
+          <textarea id="remarkInput" placeholder="可紀錄文法、語氣解析或補充說明..."></textarea>
         </div>
         <div class="form-group">
           <label>出處</label>
@@ -1099,6 +1115,8 @@
           (card.origin && card.origin.toLowerCase().includes(query)) ||
           card.meaning.toLowerCase().includes(query) ||
           (card.note && card.note.toLowerCase().includes(query)) ||
+          (card.remark && card.remark.toLowerCase().includes(query)) ||
+
           cardTags.some(t => t.toLowerCase().includes(query));
         return matchCat && matchTag && matchQuery;
       });
@@ -1131,6 +1149,10 @@ const stickerHtml = player ? `<img class="player-sticker-img" src="${player.img}
               <div class="note-bubble ${player ? 'has-tail' : ''}">${escapeHtml(card.note)}</div>
             </div>`
           : '';
+        const remarkHtml = card.remark
+          ? `<div class="card-remark">${escapeHtml(card.remark)}</div>`
+          : '';
+
 
         el.innerHTML = `
           ${stickerHtml}
@@ -1149,6 +1171,8 @@ const stickerHtml = player ? `<img class="player-sticker-img" src="${player.img}
             </div>
             ${card.origin ? `<div class="card-origin">原詞：${escapeHtml(card.origin)}</div>` : ''}
             ${noteHtml}
+            ${remarkHtml}
+
           </div>
           <div class="card-footer admin-only">
             <button class="btn-outline btn-edit" data-id="${card.id}">編輯</button>
@@ -1313,6 +1337,8 @@ const stickerHtml = player ? `<img class="player-sticker-img" src="${player.img}
         document.getElementById('meaningInput').value = card.meaning;
         document.getElementById('categoryInput').value = card.category || state.categories[0];
         document.getElementById('noteInput').value = card.note || '';
+        document.getElementById('remarkInput').value = card.remark || '';
+
         if (card.image) {
           const isLocal = card.image.startsWith('data:');
           if (!isLocal && card.image.startsWith('http')) {
@@ -1404,6 +1430,8 @@ const stickerHtml = player ? `<img class="player-sticker-img" src="${player.img}
         meaning: document.getElementById('meaningInput').value.trim(),
         category: document.getElementById('categoryInput').value,
         note: document.getElementById('noteInput').value.trim(),
+        remark: document.getElementById('remarkInput').value.trim(),
+
         image: finalImage
       };
       if (id) {
