@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>競男韓文單字庫</title>
+  <!-- Firebase Compat SDK（含 Auth 登入功能） -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #e8edf2 0%, #c9d6df 100%);
+      --surface: rgba(255, 255, 255, 0.88);
+      --primary: #6b818c;
+      --primary-hover: #536670;
+      --accent: #a6b1e1;
+      --abbr-bg: rgba(163, 123, 127, 0.16);
+      --abbr-text: #8c5a5e;
+      --var-bg: rgba(111, 130, 106, 0.16);
+      --var-text: #4e6149;
+      --idiom-bg: rgba(156, 130, 101, 0.18);
+      --idiom-text: #735c42;
+      --text-main: #333c44;
+      --text-muted: #6c7a86;
+      --border: rgba(107, 129, 140, 0.2);
+      --card-shadow: 0 6px 18px rgba(51, 60, 68, 0.08);
+    }
+
+    [data-theme="rose"] {
+      --bg-gradient: linear-gradient(135deg, #f4ecec 0%, #e1cdd0 100%);
+      --surface: rgba(255, 252, 252, 0.9);
+      --primary: #a37b7f;
+      --primary-hover: #896367;
+      --accent: #d4b2b6;
+      --abbr-bg: rgba(107, 129, 140, 0.16);
+      --abbr-text: #4e636e;
+      --var-bg: rgba(156, 130, 101, 0.18);
+      --var-text: #735c42;
+      --idiom-bg: rgba(111, 130, 106, 0.16);
+      --idiom-text: #4e6149;
+      --text-main: #4a3b3d;
+      --text-muted: #826d70;
+      --border: rgba(163, 123, 127, 0.22);
+    }
+
+    [data-theme="sage"] {
+      --bg-gradient: linear-gradient(135deg, #eef2ec 0%, #cbd6c5 100%);
+      --surface: rgba(252, 254, 251, 0.9);
+      --primary: #6f826a;
+      --primary-hover: #576853;
+      --accent: #a8b8a2;
+      --abbr-bg: rgba(156, 130, 101, 0.18);
+      --abbr-text: #735c42;
+      --var-bg: rgba(107, 129, 140, 0.16);
+      --var-text: #4e636e;
+      --idiom-bg: rgba(163, 123, 127, 0.16);
+      --idiom-text: #8c5a5e;
+      --text-main: #353f33;
+      --text-muted: #687564;
+      --border: rgba(111, 130, 106, 0.22);
+    }
+
+    [data-theme="sand"] {
+      --bg-gradient: linear-gradient(135deg, #f5f0e8 0%, #dfd3c3 100%);
+      --surface: rgba(255, 253, 250, 0.9);
+      --primary: #9c8265;
+      --primary-hover: #80694f;
+      --accent: #cbb8a0;
+      --abbr-bg: rgba(111, 130, 106, 0.16);
+      --abbr-text: #4e6149;
+      --var-bg: rgba(163, 123, 127, 0.16);
+      --var-text: #8c5a5e;
+      --idiom-bg: rgba(107, 129, 140, 0.16);
+      --idiom-text: #4e636e;
+      --text-main: #473c30;
+      --text-muted: #7d6f5f;
+      --border: rgba(156, 130, 101, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      padding: 18px 14px 50px;
+      transition: background 0.4s ease;
+    }
+
+    .container { max-width: 1040px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    header h1.editable { cursor: pointer; }
+    header h1.editable:hover { opacity: 0.78; }
+
+    .edit-icon { font-size: 0.85rem; opacity: 0.55; }
+
+    .sync-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 3px 9px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #9ca3af;
+    }
+    .sync-dot.online { background: #5a9e6f; }
+    .sync-dot.error { background: #c96a6a; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-picker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px 10px;
+      border-radius: 30px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .theme-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .theme-dot.active { border-color: var(--text-main); }
+    .dot-blue { background: linear-gradient(135deg, #c9d6df, #6b818c); }
+    .dot-rose { background: linear-gradient(135deg, #e1cdd0, #a37b7f); }
+    .dot-sage { background: linear-gradient(135deg, #cbd6c5, #6f826a); }
+    .dot-sand { background: linear-gradient(135deg, #dfd3c3, #9c8265); }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: var(--surface); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-danger { background: #c96a6a; color: #fff; }
+
+    /* 管理員專屬元件預設隱藏 */
+    .admin-only { display: none !important; }
+    body.is-admin .admin-only { display: inline-flex !important; }
+    body.is-admin .card-footer.admin-only { display: flex !important; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      padding: 12px;
+      border-radius: 14px;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 18px;
+    }
+
+    .toolbar input[type="text"] {
+      flex: 2;
+      min-width: 180px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: rgba(255, 255, 255, 0.8);
+      outline: none;
+    }
+
+    .toolbar select {
+      flex: 1;
+      min-width: 120px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: rgba(255, 255, 255, 0.8);
+      outline: none;
+    }
+
+    /* 電腦版：單張卡片加寬（一排約 3 張） */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    /* 手機版：單張卡片改窄並置中 */
+    @media (max-width: 600px) {
+      .card-grid {
+        grid-template-columns: 1fr;
+        max-width: 310px;
+        margin: 0 auto;
+        gap: 14px;
+      }
+      .card-img {
+        max-height: 200px;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 14px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+    }
+
+    .card-img {
+      width: 100%;
+      height: auto;
+      max-height: 180px;
+      object-fit: contain;
+      background: rgba(0, 0, 0, 0.03);
+      display: block;
+      cursor: zoom-in;
+      transition: opacity 0.2s;
+    }
+    .card-img:hover { opacity: 0.92; }
+
+    .card-body {
+      padding: 13px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .card-badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .card-category { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 16px; background: rgba(107, 129, 140, 0.12); color: var(--primary); }
+    .card-abbr-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 16px; background: var(--abbr-bg); color: var(--abbr-text); }
+    .card-var-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 16px; background: var(--var-bg); color: var(--var-text); }
+    .card-idiom-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 16px; background: var(--idiom-bg); color: var(--idiom-text); }
+
+    .card-word { font-size: 1.28rem; font-weight: 800; color: var(--text-main); margin-top: 1px; }
+    .card-origin { font-size: 0.82rem; color: var(--text-muted); }
+    .card-meaning { font-size: 0.94rem; font-weight: 600; color: var(--text-main); margin-top: 2px; }
+    .card-note { font-size: 0.8rem; color: var(--text-muted); background: rgba(0, 0, 0, 0.03); padding: 7px 10px; border-radius: 8px; margin-top: 4px; line-height: 1.4; white-space: pre-wrap; }
+
+    .card-footer {
+      padding: 8px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .card-footer button { padding: 4px 10px; font-size: 0.78rem; }
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 36px 16px; color: var(--text-muted); background: var(--surface); border-radius: 14px; font-size: 0.9rem; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; border-radius: 18px; padding: 20px; }
+    .modal h2 { font-size: 1.18rem; margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 5px; }
+    .checkbox-row { display: flex; gap: 8px; }
+    .checkbox-group { flex: 1; display: flex; align-items: center; gap: 6px; background: rgba(0, 0, 0, 0.03); padding: 8px 9px; border-radius: 8px; cursor: pointer; }
+    .checkbox-group input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); }
+    .checkbox-group label { margin-bottom: 0; cursor: pointer; font-size: 0.84rem; white-space: nowrap; }
+    .form-group input[type="text"], .form-group select, .form-group textarea { width: 100%; padding: 8px 10px; border: 1px solid #d0d7de; border-radius: 8px; font-size: 0.9rem; outline: none; }
+    .form-group textarea { min-height: 70px; resize: vertical; }
+    .img-preview-box { margin-top: 8px; display: none; }
+    .img-preview-box img {
+      width: 100%;
+      height: auto;
+      max-height: 220px;
+      object-fit: contain;
+      background: rgba(0, 0, 0, 0.03);
+      border-radius: 8px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .category-list { display: flex; flex-direction: column; gap: 7px; margin: 12px 0; }
+    .category-item { display: flex; align-items: center; gap: 5px; }
+    .category-item input { flex: 1; min-width: 0; padding: 7px 9px; border: 1px solid #d0d7de; border-radius: 8px; font-size: 0.88rem; }
+    .btn-order { padding: 6px 9px; font-size: 0.82rem; line-height: 1; }
+
+    /* 全螢幕圖片放大檢視器 (Lightbox) */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 2000;
+      cursor: zoom-out;
+    }
+    .lightbox-overlay.open { display: flex; }
+    .lightbox-overlay img {
+      max-width: 95vw;
+      max-height: 90vh;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      cursor: default;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 1.4rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .lightbox-close:hover { background: rgba(255, 255, 255, 0.32); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1 id="siteTitle" title="管理員點擊即可修改標題">
+          <span id="siteTitleText">競男韓文單字庫</span>
+          <span class="edit-icon admin-only">✏️</span>
+        </h1>
+        <div style="margin-top: 5px;">
+          <span class="sync-status">
+            <span class="sync-dot" id="syncDot"></span>
+            <span id="syncText">準備連線...</span>
+          </span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="theme-picker" title="切換莫蘭迪配色">
+          <div class="theme-dot dot-blue active" data-theme="blue"></div>
+          <div class="theme-dot dot-rose" data-theme="rose"></div>
+          <div class="theme-dot dot-sage" data-theme="sage"></div>
+          <div class="theme-dot dot-sand" data-theme="sand"></div>
+        </div>
+        <button class="btn-outline admin-only" id="btnOpenCategory">管理分類</button>
+        <button class="btn-primary admin-only" id="btnOpenCard">+ 新增單字</button>
+        <button class="btn-outline" id="btnAuth">管理員登入</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="搜尋流行語、原詞、詞意或例句...">
+      <select id="filterCategory"><option value="all">所有分類</option></select>
+      <select id="filterTag">
+        <option value="all">全部詞彙</option>
+        <option value="abbr">僅顯示縮略語</option>
+        <option value="var">僅顯示變體</option>
+        <option value="idiom">僅顯示慣用語</option>
+        <option value="normal">一般詞彙</option>
+      </select>
+    </div>
+
+    <div class="card-grid" id="cardGrid"></div>
+  </div>
+
+  <!-- 新增 / 編輯單字卡 Modal -->
+  <div class="modal-overlay" id="cardModal">
+    <div class="modal">
+      <h2 id="cardModalTitle">新增流行語單字</h2>
+      <form id="cardForm">
+        <input type="hidden" id="editCardId">
+        <div class="form-group">
+          <label>韓文</label>
+          <input type="text" id="wordInput" placeholder="例：멜크 / 메리크리수마수" required>
+        </div>
+        <div class="form-group">
+          <div class="checkbox-row">
+            <div class="checkbox-group" id="abbrCheckboxWrap">
+              <input type="checkbox" id="isAbbrInput">
+              <label for="isAbbrInput">縮略語</label>
+            </div>
+            <div class="checkbox-group" id="varCheckboxWrap">
+              <input type="checkbox" id="isVarInput">
+              <label for="isVarInput">變體</label>
+            </div>
+            <div class="checkbox-group" id="idiomCheckboxWrap">
+              <input type="checkbox" id="isIdiomInput">
+              <label for="isIdiomInput">慣用語</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>原詞 / 完整寫法</label>
+          <input type="text" id="originInput" placeholder="例：메리 크리스마스">
+        </div>
+        <div class="form-group">
+          <label>詞意</label>
+          <input type="text" id="meaningInput" placeholder="例：聖誕快樂" required>
+        </div>
+        <div class="form-group">
+          <label>分類</label>
+          <select id="categoryInput"></select>
+        </div>
+        <div class="form-group">
+          <label>例句</label>
+          <textarea id="noteInput" placeholder="可紀錄使用情境或例句..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>出處</label>
+          <input type="file" id="imageFileInput" accept="image/*" style="margin-bottom: 6px; font-size: 0.85rem;">
+          <input type="text" id="imageUrlInput" placeholder="或貼上圖片網址 (https://...)">
+          <div class="img-preview-box" id="imgPreviewBox">
+            <img id="imgPreview" src="" alt="預覽圖">
+            <button type="button" class="btn-outline" id="btnClearImg" style="margin-top:6px; font-size:0.78rem;">移除圖片</button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" id="btnCancelCard">取消</button>
+          <button type="submit" class="btn-primary">儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 分類管理 Modal -->
+  <div class="modal-overlay" id="categoryModal">
+    <div class="modal">
+      <h2>管理分類項目</h2>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <input type="text" id="newCategoryInput" placeholder="輸入新分類名稱..." style="flex:1; padding:8px 10px; border:1px solid #d0d7de; border-radius:8px;">
+        <button class="btn-primary" id="btnAddCategory">新增</button>
+      </div>
+      <div class="category-list" id="categoryList"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" id="btnCloseCategory">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全螢幕圖片放大檢視器 (Lightbox) -->
+  <div class="lightbox-overlay" id="lightboxOverlay">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="關閉">&times;</button>
+    <img id="lightboxImg" src="" alt="放大檢視圖片">
+  </div>
+
+  <script>
+    const ADMIN_EMAIL = "qwesammy8@gmail.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBYWvzO9jvPcJgrLQyCgf4tQv4tICYTTd4",
+      authDomain: "korean-lck.firebaseapp.com",
+      databaseURL: "https://korean-lck-default-rtdb.firebaseio.com",
+      projectId: "korean-lck",
+      storageBucket: "korean-lck.firebasestorage.app",
+      messagingSenderId: "363105387934",
+      appId: "1:363105387934:web:765c18206482fed1cf828f",
+      measurementId: "G-MG8551F3CX"
+    };
+
+    const defaultState = {
+      title: '競男韓文單字庫',
+      theme: 'blue',
+      categories: ['節慶', '日常', '網路流行', '追星/電競'],
+      cards: [
+        {
+          id: 'sample-1',
+          word: '멜크',
+          isAbbr: true,
+          isVar: false,
+          isIdiom: false,
+          origin: '메리 크리스마스',
+          meaning: '聖誕快樂（Merry Christmas）',
+          category: '節慶',
+          note: '韓國年輕人傳訊息常用，簡短又可愛。\n例句：다들 멜크!! (大家聖誕快樂!!)',
+          image: ''
+        }
+      ]
+    };
+
+    let state = JSON.parse(JSON.stringify(defaultState));
+    let currentImageData = '';
+    let dataRef = null;
+    let isAdmin = false;
+
+    const syncDot = document.getElementById('syncDot');
+    const syncText = document.getElementById('syncText');
+    const btnAuth = document.getElementById('btnAuth');
+    const lightboxOverlay = document.getElementById('lightboxOverlay');
+    const lightboxImg = document.getElementById('lightboxImg');
+
+    function openLightbox(src, altText) {
+      if (!src) return;
+      lightboxImg.src = src;
+      lightboxImg.alt = altText || '放大檢視圖片';
+      lightboxOverlay.classList.add('open');
+    }
+
+    function closeLightbox() {
+      lightboxOverlay.classList.remove('open');
+      lightboxImg.src = '';
+    }
+
+    document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+    lightboxOverlay.addEventListener('click', (e) => {
+      if (e.target === lightboxOverlay) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lightboxOverlay.classList.contains('open')) {
+        closeLightbox();
+      }
+    });
+
+    function setSyncStatus(status, text) {
+      syncDot.className = 'sync-dot ' + status;
+      syncText.textContent = text;
+    }
+
+    function applyThemeAndTitle() {
+      document.getElementById('siteTitleText').textContent = state.title;
+      document.title = state.title;
+      document.documentElement.setAttribute('data-theme', state.theme === 'blue' ? '' : state.theme);
+      document.querySelectorAll('.theme-dot').forEach(dot => {
+        dot.classList.toggle('active', dot.dataset.theme === state.theme);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderCategoryOptions() {
+      const filterSelect = document.getElementById('filterCategory');
+      const currentFilter = filterSelect.value;
+      filterSelect.innerHTML = '<option value="all">所有分類</option>';
+      state.categories.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        filterSelect.appendChild(opt);
+      });
+      if (state.categories.includes(currentFilter) || currentFilter === 'all') {
+        filterSelect.value = currentFilter;
+      }
+
+      const cardSelect = document.getElementById('categoryInput');
+      cardSelect.innerHTML = '';
+      state.categories.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        cardSelect.appendChild(opt);
+      });
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cardGrid');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filterCat = document.getElementById('filterCategory').value;
+      const filterTag = document.getElementById('filterTag').value;
+
+      const filtered = state.cards.filter(card => {
+        const matchCat = filterCat === 'all' || card.category === filterCat;
+        const isAbbr = Boolean(card.isAbbr);
+        const isVar = Boolean(card.isVar);
+        const isIdiom = Boolean(card.isIdiom);
+        const matchTag = filterTag === 'all' ||
+          (filterTag === 'abbr' && isAbbr) ||
+          (filterTag === 'var' && isVar) ||
+          (filterTag === 'idiom' && isIdiom) ||
+          (filterTag === 'normal' && !isAbbr && !isVar && !isIdiom);
+        const matchQuery = !query ||
+          card.word.toLowerCase().includes(query) ||
+          (card.origin && card.origin.toLowerCase().includes(query)) ||
+          card.meaning.toLowerCase().includes(query) ||
+          (card.note && card.note.toLowerCase().includes(query));
+        return matchCat && matchTag && matchQuery;
+      });
+
+      grid.innerHTML = '';
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-state">找不到符合條件的單字卡！</div>';
+        return;
+      }
+
+      filtered.forEach(card => {
+        const el = document.createElement('div');
+        el.className = 'card';
+        el.innerHTML = `
+          ${card.image ? `<img class="card-img" src="${card.image}" alt="${escapeHtml(card.word)}" title="點擊放大檢視">` : ''}
+          <div class="card-body">
+            <div class="card-badges">
+              <span class="card-category">${escapeHtml(card.category || '未分類')}</span>
+              ${card.isAbbr ? `<span class="card-abbr-badge">縮略語</span>` : ''}
+              ${card.isVar ? `<span class="card-var-badge">變體</span>` : ''}
+              ${card.isIdiom ? `<span class="card-idiom-badge">慣用語</span>` : ''}
+            </div>
+            <div class="card-word">${escapeHtml(card.word)}</div>
+            ${card.origin ? `<div class="card-origin">原詞：${escapeHtml(card.origin)}</div>` : ''}
+            <div class="card-meaning">${escapeHtml(card.meaning)}</div>
+            ${card.note ? `<div class="card-note">${escapeHtml(card.note)}</div>` : ''}
+          </div>
+          <div class="card-footer admin-only">
+            <button class="btn-outline btn-edit" data-id="${card.id}">編輯</button>
+            <button class="btn-danger btn-del" data-id="${card.id}">刪除</button>
+          </div>
+        `;
+        const cardImg = el.querySelector('.card-img');
+        if (cardImg) {
+          cardImg.addEventListener('click', () => openLightbox(card.image, card.word));
+        }
+        el.querySelector('.btn-edit').addEventListener('click', () => openCardModal(card.id));
+        el.querySelector('.btn-del').addEventListener('click', () => deleteCard(card.id));
+        grid.appendChild(el);
+      });
+    }
+
+    applyThemeAndTitle();
+    renderCategoryOptions();
+    renderCards();
+
+    try {
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      dataRef = firebase.database().ref('slangApp');
+
+      auth.onAuthStateChanged((user) => {
+        if (user && user.email === ADMIN_EMAIL) {
+          isAdmin = true;
+          document.body.classList.add('is-admin');
+          document.getElementById('siteTitle').classList.add('editable');
+          btnAuth.textContent = '登出管理員';
+        } else {
+          isAdmin = false;
+          document.body.classList.remove('is-admin');
+          document.getElementById('siteTitle').classList.remove('editable');
+          btnAuth.textContent = '管理員登入';
+          if (user && user.email !== ADMIN_EMAIL) {
+            alert('此帳號 (' + user.email + ') 非管理員，僅有瀏覽權限喔！');
+            auth.signOut();
+          }
+        }
+      });
+
+      btnAuth.addEventListener('click', () => {
+        if (isAdmin) {
+          auth.signOut();
+        } else {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          auth.signInWithPopup(provider).catch((err) => {
+            console.error(err);
+            alert('登入失敗：請確認 Firebase 的「授權網域」已加入你的 Netlify 網址！');
+          });
+        }
+      });
+
+      dataRef.on('value', (snapshot) => {
+        const val = snapshot.val();
+        if (val) {
+          state.title = val.title || defaultState.title;
+          state.theme = val.theme || defaultState.theme;
+          state.categories = Array.isArray(val.categories) ? val.categories : defaultState.categories;
+          state.cards = Array.isArray(val.cards) ? val.cards : (val.cards ? Object.values(val.cards) : []);
+        }
+        applyThemeAndTitle();
+        renderCategoryOptions();
+        renderCards();
+        setSyncStatus('online', isAdmin ? '管理員模式（已同步）' : '瀏覽模式（已同步）');
+      }, (error) => {
+        console.error(error);
+        setSyncStatus('error', '連線失敗，請檢查資料庫規則');
+      });
+    } catch (e) {
+      console.error(e);
+      setSyncStatus('error', 'Firebase 初始化失敗');
+    }
+
+    function pushState() {
+      if (!dataRef || !isAdmin) return;
+      setSyncStatus('', '同步中...');
+      dataRef.set(state)
+        .then(() => setSyncStatus('online', '已自動同步雲端'))
+        .catch(() => setSyncStatus('error', '同步失敗（權限不足）'));
+    }
+
+    document.getElementById('siteTitle').addEventListener('click', () => {
+      if (!isAdmin) return;
+      const next = prompt('請輸入新的網站標題：', state.title);
+      if (next !== null && next.trim() !== '') {
+        state.title = next.trim();
+        applyThemeAndTitle();
+        pushState();
+      }
+    });
+
+    document.querySelectorAll('.theme-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        state.theme = dot.dataset.theme;
+        applyThemeAndTitle();
+        if (isAdmin) pushState();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderCards);
+    document.getElementById('filterCategory').addEventListener('change', renderCards);
+    document.getElementById('filterTag').addEventListener('change', renderCards);
+
+    function openCardModal(id = null) {
+      if (!isAdmin) return;
+      renderCategoryOptions();
+      document.getElementById('cardForm').reset();
+      document.getElementById('editCardId').value = '';
+      document.getElementById('isAbbrInput').checked = false;
+      document.getElementById('isVarInput').checked = false;
+      document.getElementById('isIdiomInput').checked = false;
+      clearImage();
+
+      if (id) {
+        const card = state.cards.find(c => c.id === id);
+        if (!card) return;
+        document.getElementById('cardModalTitle').textContent = '編輯流行語單字';
+        document.getElementById('editCardId').value = card.id;
+        document.getElementById('wordInput').value = card.word;
+        document.getElementById('isAbbrInput').checked = Boolean(card.isAbbr);
+        document.getElementById('isVarInput').checked = Boolean(card.isVar);
+        document.getElementById('isIdiomInput').checked = Boolean(card.isIdiom);
+        document.getElementById('originInput').value = card.origin || '';
+        document.getElementById('meaningInput').value = card.meaning;
+        document.getElementById('categoryInput').value = card.category || state.categories[0];
+        document.getElementById('noteInput').value = card.note || '';
+        if (card.image) {
+          currentImageData = card.image;
+          document.getElementById('imgPreview').src = card.image;
+          document.getElementById('imgPreviewBox').style.display = 'block';
+          if (card.image.startsWith('http')) document.getElementById('imageUrlInput').value = card.image;
+        }
+      } else {
+        document.getElementById('cardModalTitle').textContent = '新增流行語單字';
+      }
+      document.getElementById('cardModal').classList.add('open');
+    }
+
+    function clearImage() {
+      currentImageData = '';
+      document.getElementById('imageFileInput').value = '';
+      document.getElementById('imageUrlInput').value = '';
+      document.getElementById('imgPreview').src = '';
+      document.getElementById('imgPreviewBox').style.display = 'none';
+    }
+
+    document.getElementById('btnOpenCard').addEventListener('click', () => openCardModal());
+    document.getElementById('btnCancelCard').addEventListener('click', () => document.getElementById('cardModal').classList.remove('open'));
+    document.getElementById('btnClearImg').addEventListener('click', clearImage);
+
+    document.getElementById('abbrCheckboxWrap').addEventListener('click', (e) => {
+      if (e.target.id !== 'isAbbrInput' && e.target.tagName !== 'LABEL') {
+        const cb = document.getElementById('isAbbrInput');
+        cb.checked = !cb.checked;
+      }
+    });
+
+    document.getElementById('varCheckboxWrap').addEventListener('click', (e) => {
+      if (e.target.id !== 'isVarInput' && e.target.tagName !== 'LABEL') {
+        const cb = document.getElementById('isVarInput');
+        cb.checked = !cb.checked;
+      }
+    });
+
+    document.getElementById('idiomCheckboxWrap').addEventListener('click', (e) => {
+      if (e.target.id !== 'isIdiomInput' && e.target.tagName !== 'LABEL') {
+        const cb = document.getElementById('isIdiomInput');
+        cb.checked = !cb.checked;
+      }
+    });
+
+    document.getElementById('imageFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        currentImageData = ev.target.result;
+        document.getElementById('imageUrlInput').value = '';
+        document.getElementById('imgPreview').src = currentImageData;
+        document.getElementById('imgPreviewBox').style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('imageUrlInput').addEventListener('input', () => {
+      const url = document.getElementById('imageUrlInput').value.trim();
+      if (url) {
+        currentImageData = url;
+        document.getElementById('imageFileInput').value = '';
+        document.getElementById('imgPreview').src = url;
+        document.getElementById('imgPreviewBox').style.display = 'block';
+      } else {
+        clearImage();
+      }
+    });
+
+    document.getElementById('cardForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const id = document.getElementById('editCardId').value;
+      const cardData = {
+        id: id || 'card-' + Date.now(),
+        word: document.getElementById('wordInput').value.trim(),
+        isAbbr: document.getElementById('isAbbrInput').checked,
+        isVar: document.getElementById('isVarInput').checked,
+        isIdiom: document.getElementById('isIdiomInput').checked,
+        origin: document.getElementById('originInput').value.trim(),
+        meaning: document.getElementById('meaningInput').value.trim(),
+        category: document.getElementById('categoryInput').value,
+        note: document.getElementById('noteInput').value.trim(),
+        image: currentImageData
+      };
+      if (id) {
+        const idx = state.cards.findIndex(c => c.id === id);
+        if (idx !== -1) state.cards[idx] = cardData;
+      } else {
+        state.cards.unshift(cardData);
+      }
+      document.getElementById('cardModal').classList.remove('open');
+      renderCards();
+      pushState();
+    });
+
+    function deleteCard(id) {
+      if (!isAdmin) return;
+      if (!confirm('確定要刪除這張單字卡嗎？')) return;
+      state.cards = state.cards.filter(c => c.id !== id);
+      renderCards();
+      pushState();
+    }
+
+    function renderCategoryList() {
+      const list = document.getElementById('categoryList');
+      list.innerHTML = '';
+      state.categories.forEach((cat, idx) => {
+        const row = document.createElement('div');
+        row.className = 'category-item';
+        row.innerHTML = `
+          <input type="text" value="${escapeHtml(cat)}">
+          <button class="btn-outline btn-order btn-up" title="上移" ${idx === 0 ? 'disabled' : ''}>↑</button>
+          <button class="btn-outline btn-order btn-down" title="下移" ${idx === state.categories.length - 1 ? 'disabled' : ''}>↓</button>
+          <button class="btn-outline btn-save-cat">儲存</button>
+          <button class="btn-danger btn-del-cat">刪除</button>
+        `;
+        row.querySelector('.btn-up').addEventListener('click', () => {
+          if (idx === 0) return;
+          const temp = state.categories[idx - 1];
+          state.categories[idx - 1] = state.categories[idx];
+          state.categories[idx] = temp;
+          renderCategoryList();
+          pushState();
+        });
+        row.querySelector('.btn-down').addEventListener('click', () => {
+          if (idx === state.categories.length - 1) return;
+          const temp = state.categories[idx + 1];
+          state.categories[idx + 1] = state.categories[idx];
+          state.categories[idx] = temp;
+          renderCategoryList();
+          pushState();
+        });
+        row.querySelector('.btn-save-cat').addEventListener('click', () => {
+          const newName = row.querySelector('input').value.trim();
+          if (!newName || newName === cat) return;
+          if (state.categories.includes(newName)) return alert('分類名稱重複！');
+          state.categories[idx] = newName;
+          state.cards.forEach(c => { if (c.category === cat) c.category = newName; });
+          renderCategoryList();
+          pushState();
+        });
+        row.querySelector('.btn-del-cat').addEventListener('click', () => {
+          if (state.categories.length <= 1) return alert('至少需要保留一個分類喔！');
+          if (!confirm(`確定要刪除「${cat}」分類嗎？`)) return;
+          state.categories.splice(idx, 1);
+          state.cards.forEach(c => { if (c.category === cat) c.category = '未分類'; });
+          renderCategoryList();
+          pushState();
+        });
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById('btnOpenCategory').addEventListener('click', () => {
+      if (!isAdmin) return;
+      renderCategoryList();
+      document.getElementById('categoryModal').classList.add('open');
+    });
+
+    document.getElementById('btnCloseCategory').addEventListener('click', () => {
+      document.getElementById('categoryModal').classList.remove('open');
+      renderCategoryOptions();
+      renderCards();
+    });
+
+    document.getElementById('btnAddCategory').addEventListener('click', () => {
+      if (!isAdmin) return;
+      const input = document.getElementById('newCategoryInput');
+      const name = input.value.trim();
+      if (!name) return;
+      if (state.categories.includes(name)) return alert('這個分類已經存在了！');
+      state.categories.push(name);
+      input.value = '';
+      renderCategoryList();
+      pushState();
+    });
+  </script>
+</body>
+</html>
