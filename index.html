@@ -21,6 +21,8 @@
       --var-text: #4e6149;
       --idiom-bg: rgba(156, 130, 101, 0.18);
       --idiom-text: #735c42;
+      --tag-bg: rgba(107, 129, 140, 0.11);
+      --tag-text: #4e636e;
       --text-main: #333c44;
       --text-muted: #6c7a86;
       --border: rgba(107, 129, 140, 0.2);
@@ -39,6 +41,8 @@
       --var-text: #735c42;
       --idiom-bg: rgba(111, 130, 106, 0.16);
       --idiom-text: #4e6149;
+      --tag-bg: rgba(163, 123, 127, 0.12);
+      --tag-text: #826063;
       --text-main: #4a3b3d;
       --text-muted: #826d70;
       --border: rgba(163, 123, 127, 0.22);
@@ -56,6 +60,8 @@
       --var-text: #4e636e;
       --idiom-bg: rgba(163, 123, 127, 0.16);
       --idiom-text: #8c5a5e;
+      --tag-bg: rgba(111, 130, 106, 0.12);
+      --tag-text: #4e6149;
       --text-main: #353f33;
       --text-muted: #687564;
       --border: rgba(111, 130, 106, 0.22);
@@ -73,6 +79,8 @@
       --var-text: #8c5a5e;
       --idiom-bg: rgba(107, 129, 140, 0.16);
       --idiom-text: #4e636e;
+      --tag-bg: rgba(156, 130, 101, 0.14);
+      --tag-text: #6e5943;
       --text-main: #473c30;
       --text-muted: #7d6f5f;
       --border: rgba(156, 130, 101, 0.22);
@@ -89,11 +97,66 @@
       min-height: 100vh;
       background: var(--bg-gradient);
       color: var(--text-main);
-      padding: 18px 14px 50px;
+      padding: 16px 12px 50px;
       transition: background 0.4s ease;
     }
 
-    .container { max-width: 1040px; margin: 0 auto; }
+    .container { max-width: 1060px; margin: 0 auto; }
+
+    /* 滿版橫幅封面圖（Notion 風格） */
+    .cover-banner {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid var(--border);
+      box-shadow: var(--card-shadow);
+      display: none;
+    }
+    .cover-banner.has-cover { display: block; }
+    body.is-admin .cover-banner { display: block; }
+    .cover-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+    .cover-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .cover-actions {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      gap: 6px;
+    }
+    .cover-actions button {
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      backdrop-filter: blur(4px);
+    }
+
+    @media (max-width: 600px) {
+      .cover-banner {
+        height: 150px;
+        border-radius: 14px;
+        margin-bottom: 14px;
+      }
+    }
 
     header {
       display: flex;
@@ -101,7 +164,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     header h1 {
@@ -197,7 +260,7 @@
       padding: 12px;
       border-radius: 14px;
       box-shadow: var(--card-shadow);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .toolbar input[type="text"] {
@@ -226,19 +289,23 @@
     .card-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 20px;
+      gap: 18px;
     }
 
-    /* 手機版：單張卡片改窄並置中 */
+    /* 手機版：放寬卡片（兩邊空隙大幅縮減）、整體緊湊 */
     @media (max-width: 600px) {
       .card-grid {
         grid-template-columns: 1fr;
-        max-width: 310px;
-        margin: 0 auto;
-        gap: 14px;
+        max-width: 100%;
+        padding: 0 2px;
+        gap: 12px;
       }
       .card-img {
-        max-height: 200px;
+        max-height: 175px;
+      }
+      .card-body {
+        padding: 10px 12px;
+        gap: 4px;
       }
     }
 
@@ -265,7 +332,7 @@
     .card-img:hover { opacity: 0.92; }
 
     .card-body {
-      padding: 13px 14px;
+      padding: 12px 14px;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -277,20 +344,30 @@
     .card-abbr-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 16px; background: var(--abbr-bg); color: var(--abbr-text); }
     .card-var-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 16px; background: var(--var-bg); color: var(--var-text); }
     .card-idiom-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 16px; background: var(--idiom-bg); color: var(--idiom-text); }
+    .card-tag-badge { font-size: 0.71rem; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: var(--tag-bg); color: var(--tag-text); cursor: pointer; }
+    .card-tag-badge:hover { opacity: 0.8; }
 
-    .card-word { font-size: 1.28rem; font-weight: 800; color: var(--text-main); margin-top: 1px; }
-    .card-origin { font-size: 0.82rem; color: var(--text-muted); }
-    .card-meaning { font-size: 0.94rem; font-weight: 600; color: var(--text-main); margin-top: 2px; }
-    .card-note { font-size: 0.8rem; color: var(--text-muted); background: rgba(0, 0, 0, 0.03); padding: 7px 10px; border-radius: 8px; margin-top: 4px; line-height: 1.4; white-space: pre-wrap; }
+    /* 電腦與手機統一：韓文與詞義排在同一行 */
+    .card-main-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .card-word { font-size: 1.24rem; font-weight: 800; color: var(--text-main); line-height: 1.25; }
+    .card-meaning { font-size: 0.94rem; font-weight: 600; color: var(--text-main); opacity: 0.88; line-height: 1.3; }
+    .card-origin { font-size: 0.8rem; color: var(--text-muted); }
+    .card-note { font-size: 0.79rem; color: var(--text-muted); background: rgba(0, 0, 0, 0.03); padding: 6px 9px; border-radius: 8px; margin-top: 3px; line-height: 1.38; white-space: pre-wrap; }
 
     .card-footer {
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: flex-end;
       gap: 6px;
     }
-    .card-footer button { padding: 4px 10px; font-size: 0.78rem; }
+    .card-footer button { padding: 4px 10px; font-size: 0.76rem; }
     .empty-state { grid-column: 1 / -1; text-align: center; padding: 36px 16px; color: var(--text-muted); background: var(--surface); border-radius: 14px; font-size: 0.9rem; }
 
     .modal-overlay {
@@ -305,7 +382,7 @@
       z-index: 1000;
     }
     .modal-overlay.open { display: flex; }
-    .modal { background: #fff; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; border-radius: 18px; padding: 20px; }
+    .modal { background: #fff; width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; border-radius: 18px; padding: 20px; }
     .modal h2 { font-size: 1.18rem; margin-bottom: 14px; }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 5px; }
@@ -314,16 +391,106 @@
     .checkbox-group input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); }
     .checkbox-group label { margin-bottom: 0; cursor: pointer; font-size: 0.84rem; white-space: nowrap; }
     .form-group input[type="text"], .form-group select, .form-group textarea { width: 100%; padding: 8px 10px; border: 1px solid #d0d7de; border-radius: 8px; font-size: 0.9rem; outline: none; }
-    .form-group textarea { min-height: 70px; resize: vertical; }
-    .img-preview-box { margin-top: 8px; display: none; }
-    .img-preview-box img {
-      width: 100%;
-      height: auto;
-      max-height: 220px;
-      object-fit: contain;
-      background: rgba(0, 0, 0, 0.03);
+    .form-group textarea { min-height: 68px; resize: vertical; }
+
+    /* Notion 風格 # 標籤輸入框 */
+    .tags-editor {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #d0d7de;
       border-radius: 8px;
+      padding: 6px 8px;
+      background: #fff;
+      min-height: 40px;
     }
+    .tags-editor input {
+      border: none !important;
+      padding: 2px 4px !important;
+      flex: 1;
+      min-width: 110px;
+      width: auto !important;
+      outline: none;
+      font-size: 0.88rem;
+    }
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .tag-chip button {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: 0.9rem;
+      line-height: 1;
+      border: none;
+      cursor: pointer;
+    }
+    .recent-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .recent-tag-btn {
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--text-main);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 500;
+    }
+    .recent-tag-btn:hover { background: rgba(0, 0, 0, 0.1); }
+
+    /* 圖片拖曳框選裁切預覽區 */
+    .img-crop-wrap { margin-top: 8px; display: none; }
+    .crop-viewport {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f0f2f5;
+      border: 1px dashed var(--primary);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .crop-viewport:active { cursor: grabbing; }
+    .crop-viewport img {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform-origin: center center;
+      pointer-events: none;
+      max-width: none;
+    }
+    .crop-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+    .crop-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .crop-controls input[type="range"] { flex: 1; accent-color: var(--primary); }
+
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
     .category-list { display: flex; flex-direction: column; gap: 7px; margin: 12px 0; }
     .category-item { display: flex; align-items: center; gap: 5px; }
@@ -373,6 +540,17 @@
 </head>
 <body>
   <div class="container">
+    <!-- 滿版橫幅封面圖 -->
+    <div class="cover-banner" id="coverBanner">
+      <img id="coverImg" src="" alt="網站封面圖" style="display:none;">
+      <div class="cover-placeholder" id="coverPlaceholder">點擊右下角「更換封面」上傳橫幅照片</div>
+      <div class="cover-actions admin-only">
+        <button type="button" id="btnChangeCover">更換封面</button>
+        <button type="button" id="btnRemoveCover" style="display:none;">移除封面</button>
+      </div>
+      <input type="file" id="coverFileInput" accept="image/*" style="display:none;">
+    </div>
+
     <header>
       <div>
         <h1 id="siteTitle" title="管理員點擊即可修改標題">
@@ -400,7 +578,7 @@
     </header>
 
     <div class="toolbar">
-      <input type="text" id="searchInput" placeholder="搜尋流行語、原詞、詞意或例句...">
+      <input type="text" id="searchInput" placeholder="搜尋流行語、原詞、詞意、例句或 #標籤...">
       <select id="filterCategory"><option value="all">所有分類</option></select>
       <select id="filterTag">
         <option value="all">全部詞彙</option>
@@ -422,7 +600,7 @@
         <input type="hidden" id="editCardId">
         <div class="form-group">
           <label>韓文</label>
-          <input type="text" id="wordInput" placeholder="例：멜크 / 메리크리수마수" required>
+          <input type="text" id="wordInput" placeholder="例：멜크" required>
         </div>
         <div class="form-group">
           <div class="checkbox-row">
@@ -439,6 +617,13 @@
               <label for="isIdiomInput">慣用語</label>
             </div>
           </div>
+        </div>
+        <div class="form-group">
+          <label>標籤（打上 #標籤 後按空白鍵自動新增）</label>
+          <div class="tags-editor" id="tagsEditor">
+            <input type="text" id="tagTypingInput" placeholder="例：#Faker 然後按空白鍵...">
+          </div>
+          <div class="recent-tags" id="recentTagsBox"></div>
         </div>
         <div class="form-group">
           <label>原詞 / 完整寫法</label>
@@ -460,9 +645,17 @@
           <label>出處</label>
           <input type="file" id="imageFileInput" accept="image/*" style="margin-bottom: 6px; font-size: 0.85rem;">
           <input type="text" id="imageUrlInput" placeholder="或貼上圖片網址 (https://...)">
-          <div class="img-preview-box" id="imgPreviewBox">
-            <img id="imgPreview" src="" alt="預覽圖">
-            <button type="button" class="btn-outline" id="btnClearImg" style="margin-top:6px; font-size:0.78rem;">移除圖片</button>
+          <div class="img-crop-wrap" id="imgCropWrap">
+            <div class="crop-viewport" id="cropViewport">
+              <img id="cropImg" src="" alt="裁切預覽">
+            </div>
+            <div class="crop-hint">在框內按住拖曳移動位置；框住的畫面就是存檔後卡片顯示的樣子。</div>
+            <div class="crop-controls">
+              <span>縮放</span>
+              <input type="range" id="cropZoom" min="0.5" max="3" step="0.02" value="1">
+              <button type="button" class="btn-outline" id="btnResetCrop" style="padding:3px 8px; font-size:0.75rem;">重設</button>
+              <button type="button" class="btn-outline" id="btnClearImg" style="padding:3px 8px; font-size:0.75rem;">移除圖片</button>
+            </div>
           </div>
         </div>
         <div class="modal-actions">
@@ -511,6 +704,8 @@
     const defaultState = {
       title: '競男韓文單字庫',
       theme: 'blue',
+      coverImage: '',
+      recentTags: [],
       categories: ['節慶', '日常', '網路流行', '追星/電競'],
       cards: [
         {
@@ -519,6 +714,7 @@
           isAbbr: true,
           isVar: false,
           isIdiom: false,
+          tags: ['Faker'],
           origin: '메리 크리스마스',
           meaning: '聖誕快樂（Merry Christmas）',
           category: '節慶',
@@ -529,7 +725,10 @@
     };
 
     let state = JSON.parse(JSON.stringify(defaultState));
+    let currentCardTags = [];
     let currentImageData = '';
+    let isCroppedLocal = false;
+    let cropState = { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0, origX: 0, origY: 0, modified: false };
     let dataRef = null;
     let isAdmin = false;
 
@@ -538,6 +737,9 @@
     const btnAuth = document.getElementById('btnAuth');
     const lightboxOverlay = document.getElementById('lightboxOverlay');
     const lightboxImg = document.getElementById('lightboxImg');
+    const cropViewport = document.getElementById('cropViewport');
+    const cropImg = document.getElementById('cropImg');
+    const cropZoom = document.getElementById('cropZoom');
 
     function openLightbox(src, altText) {
       if (!src) return;
@@ -573,6 +775,25 @@
       document.querySelectorAll('.theme-dot').forEach(dot => {
         dot.classList.toggle('active', dot.dataset.theme === state.theme);
       });
+
+      // 套用封面圖
+      const banner = document.getElementById('coverBanner');
+      const coverImg = document.getElementById('coverImg');
+      const placeholder = document.getElementById('coverPlaceholder');
+      const btnRemoveCover = document.getElementById('btnRemoveCover');
+      if (state.coverImage) {
+        banner.classList.add('has-cover');
+        coverImg.src = state.coverImage;
+        coverImg.style.display = 'block';
+        placeholder.style.display = 'none';
+        btnRemoveCover.style.display = 'inline-flex';
+      } else {
+        banner.classList.remove('has-cover');
+        coverImg.src = '';
+        coverImg.style.display = 'none';
+        placeholder.style.display = 'flex';
+        btnRemoveCover.style.display = 'none';
+      }
     }
 
     function escapeHtml(str) {
@@ -603,9 +824,149 @@
       });
     }
 
+    // === Notion 風格 # 標籤邏輯 ===
+    function renderCurrentCardTags() {
+      const editor = document.getElementById('tagsEditor');
+      const input = document.getElementById('tagTypingInput');
+      editor.querySelectorAll('.tag-chip').forEach(el => el.remove());
+      currentCardTags.forEach((tag, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'tag-chip';
+        chip.innerHTML = `#${escapeHtml(tag)} <button type="button" aria-label="刪除標籤">&times;</button>`;
+        chip.querySelector('button').addEventListener('click', () => {
+          currentCardTags.splice(idx, 1);
+          renderCurrentCardTags();
+        });
+        editor.insertBefore(chip, input);
+      });
+      renderRecentTagsBox();
+    }
+
+    function addTagToCurrentCard(raw) {
+      const cleaned = raw.trim().replace(/^#+/, '').trim();
+      if (!cleaned) return;
+      if (!currentCardTags.includes(cleaned)) {
+        currentCardTags.push(cleaned);
+      }
+      if (!Array.isArray(state.recentTags)) state.recentTags = [];
+      state.recentTags = [cleaned, ...state.recentTags.filter(t => t !== cleaned)].slice(0, 5);
+      renderCurrentCardTags();
+    }
+
+    function renderRecentTagsBox() {
+      const box = document.getElementById('recentTagsBox');
+      const list = Array.isArray(state.recentTags) ? state.recentTags.slice(0, 5) : [];
+      if (list.length === 0) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = '<span>最近使用：</span>';
+      list.forEach(tag => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'recent-tag-btn';
+        btn.textContent = `#${tag}`;
+        btn.addEventListener('click', () => addTagToCurrentCard(tag));
+        box.appendChild(btn);
+      });
+    }
+
+    document.getElementById('tagTypingInput').addEventListener('keydown', (e) => {
+      const val = e.target.value;
+      if (e.key === ' ' || e.key === 'Enter') {
+        if (val.trim().startsWith('#') || (e.key === 'Enter' && val.trim() !== '')) {
+          e.preventDefault();
+          addTagToCurrentCard(val);
+          e.target.value = '';
+        }
+      } else if (e.key === 'Backspace' && val === '' && currentCardTags.length > 0) {
+        currentCardTags.pop();
+        renderCurrentCardTags();
+      }
+    });
+
+    // === 圖片裁切框邏輯 ===
+    function updateCropTransform() {
+      cropImg.style.transform = `translate(calc(-50% + ${cropState.x}px), calc(-50% + ${cropState.y}px)) scale(${cropState.scale})`;
+    }
+
+    function loadCropImage(src, isLocalFile) {
+      currentImageData = src;
+      isCroppedLocal = isLocalFile;
+      cropState = { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0, origX: 0, origY: 0, modified: false };
+      cropZoom.value = 1;
+      cropImg.onload = () => {
+        const vw = cropViewport.clientWidth || 380;
+        const vh = cropViewport.clientHeight || 190;
+        const iw = cropImg.naturalWidth || 1;
+        const ih = cropImg.naturalHeight || 1;
+        const fitScale = Math.min(vw / iw, vh / ih);
+        cropImg.style.width = `${iw * fitScale}px`;
+        cropImg.style.height = `${ih * fitScale}px`;
+        updateCropTransform();
+      };
+      cropImg.src = src;
+      document.getElementById('imgCropWrap').style.display = 'block';
+    }
+
+    cropZoom.addEventListener('input', () => {
+      cropState.scale = parseFloat(cropZoom.value);
+      cropState.modified = true;
+      updateCropTransform();
+    });
+
+    document.getElementById('btnResetCrop').addEventListener('click', () => {
+      cropState.scale = 1;
+      cropState.x = 0;
+      cropState.y = 0;
+      cropState.modified = false;
+      cropZoom.value = 1;
+      updateCropTransform();
+    });
+
+    cropViewport.addEventListener('pointerdown', (e) => {
+      cropState.dragging = true;
+      cropState.startX = e.clientX;
+      cropState.startY = e.clientY;
+      cropState.origX = cropState.x;
+      cropState.origY = cropState.y;
+      cropViewport.setPointerCapture(e.pointerId);
+    });
+    cropViewport.addEventListener('pointermove', (e) => {
+      if (!cropState.dragging) return;
+      cropState.x = cropState.origX + (e.clientX - cropState.startX);
+      cropState.y = cropState.origY + (e.clientY - cropState.startY);
+      cropState.modified = true;
+      updateCropTransform();
+    });
+    cropViewport.addEventListener('pointerup', () => { cropState.dragging = false; });
+    cropViewport.addEventListener('pointercancel', () => { cropState.dragging = false; });
+
+    function exportCroppedDataUrl() {
+      if (!isCroppedLocal || !cropState.modified || !cropImg.naturalWidth) return currentImageData;
+      const vw = cropViewport.clientWidth;
+      const vh = cropViewport.clientHeight;
+      const outScale = 2; // 輸出 2x 解析度保持清晰
+      const canvas = document.createElement('canvas');
+      canvas.width = vw * outScale;
+      canvas.height = vh * outScale;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#f0f2f5';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const dispW = parseFloat(cropImg.style.width) || cropImg.clientWidth;
+      const dispH = parseFloat(cropImg.style.height) || cropImg.clientHeight;
+      ctx.save();
+      ctx.translate((vw / 2 + cropState.x) * outScale, (vh / 2 + cropState.y) * outScale);
+      ctx.scale(cropState.scale * outScale, cropState.scale * outScale);
+      ctx.drawImage(cropImg, -dispW / 2, -dispH / 2, dispW, dispH);
+      ctx.restore();
+      return canvas.toDataURL('image/jpeg', 0.88);
+    }
+
     function renderCards() {
       const grid = document.getElementById('cardGrid');
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const query = document.getElementById('searchInput').value.trim().toLowerCase().replace(/^#/, '');
       const filterCat = document.getElementById('filterCategory').value;
       const filterTag = document.getElementById('filterTag').value;
 
@@ -614,6 +975,7 @@
         const isAbbr = Boolean(card.isAbbr);
         const isVar = Boolean(card.isVar);
         const isIdiom = Boolean(card.isIdiom);
+        const cardTags = Array.isArray(card.tags) ? card.tags : [];
         const matchTag = filterTag === 'all' ||
           (filterTag === 'abbr' && isAbbr) ||
           (filterTag === 'var' && isVar) ||
@@ -623,7 +985,8 @@
           card.word.toLowerCase().includes(query) ||
           (card.origin && card.origin.toLowerCase().includes(query)) ||
           card.meaning.toLowerCase().includes(query) ||
-          (card.note && card.note.toLowerCase().includes(query));
+          (card.note && card.note.toLowerCase().includes(query)) ||
+          cardTags.some(t => t.toLowerCase().includes(query));
         return matchCat && matchTag && matchQuery;
       });
 
@@ -636,6 +999,8 @@
       filtered.forEach(card => {
         const el = document.createElement('div');
         el.className = 'card';
+        const cardTags = Array.isArray(card.tags) ? card.tags : [];
+        const tagsHtml = cardTags.map(t => `<span class="card-tag-badge" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</span>`).join('');
         el.innerHTML = `
           ${card.image ? `<img class="card-img" src="${card.image}" alt="${escapeHtml(card.word)}" title="點擊放大檢視">` : ''}
           <div class="card-body">
@@ -644,10 +1009,13 @@
               ${card.isAbbr ? `<span class="card-abbr-badge">縮略語</span>` : ''}
               ${card.isVar ? `<span class="card-var-badge">變體</span>` : ''}
               ${card.isIdiom ? `<span class="card-idiom-badge">慣用語</span>` : ''}
+              ${tagsHtml}
             </div>
-            <div class="card-word">${escapeHtml(card.word)}</div>
+            <div class="card-main-row">
+              <span class="card-word">${escapeHtml(card.word)}</span>
+              <span class="card-meaning">${escapeHtml(card.meaning)}</span>
+            </div>
             ${card.origin ? `<div class="card-origin">原詞：${escapeHtml(card.origin)}</div>` : ''}
-            <div class="card-meaning">${escapeHtml(card.meaning)}</div>
             ${card.note ? `<div class="card-note">${escapeHtml(card.note)}</div>` : ''}
           </div>
           <div class="card-footer admin-only">
@@ -659,6 +1027,12 @@
         if (cardImg) {
           cardImg.addEventListener('click', () => openLightbox(card.image, card.word));
         }
+        el.querySelectorAll('.card-tag-badge').forEach(b => {
+          b.addEventListener('click', () => {
+            document.getElementById('searchInput').value = `#${b.dataset.tag}`;
+            renderCards();
+          });
+        });
         el.querySelector('.btn-edit').addEventListener('click', () => openCardModal(card.id));
         el.querySelector('.btn-del').addEventListener('click', () => deleteCard(card.id));
         grid.appendChild(el);
@@ -699,7 +1073,7 @@
           const provider = new firebase.auth.GoogleAuthProvider();
           auth.signInWithPopup(provider).catch((err) => {
             console.error(err);
-            alert('登入失敗：請確認 Firebase 的「授權網域」已加入你的 Netlify 網址！');
+            alert('登入失敗：請確認 Firebase 的「授權網域」已加入你的網址！');
           });
         }
       });
@@ -709,6 +1083,8 @@
         if (val) {
           state.title = val.title || defaultState.title;
           state.theme = val.theme || defaultState.theme;
+          state.coverImage = val.coverImage || '';
+          state.recentTags = Array.isArray(val.recentTags) ? val.recentTags : [];
           state.categories = Array.isArray(val.categories) ? val.categories : defaultState.categories;
           state.cards = Array.isArray(val.cards) ? val.cards : (val.cards ? Object.values(val.cards) : []);
         }
@@ -732,6 +1108,30 @@
         .then(() => setSyncStatus('online', '已自動同步雲端'))
         .catch(() => setSyncStatus('error', '同步失敗（權限不足）'));
     }
+
+    // 更換 / 移除滿版封面
+    document.getElementById('btnChangeCover').addEventListener('click', () => {
+      if (!isAdmin) return;
+      document.getElementById('coverFileInput').click();
+    });
+    document.getElementById('coverFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.coverImage = ev.target.result;
+        applyThemeAndTitle();
+        pushState();
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('btnRemoveCover').addEventListener('click', () => {
+      if (!isAdmin) return;
+      if (!confirm('確定要移除封面圖嗎？')) return;
+      state.coverImage = '';
+      applyThemeAndTitle();
+      pushState();
+    });
 
     document.getElementById('siteTitle').addEventListener('click', () => {
       if (!isAdmin) return;
@@ -763,6 +1163,8 @@
       document.getElementById('isAbbrInput').checked = false;
       document.getElementById('isVarInput').checked = false;
       document.getElementById('isIdiomInput').checked = false;
+      document.getElementById('tagTypingInput').value = '';
+      currentCardTags = [];
       clearImage();
 
       if (id) {
@@ -774,28 +1176,32 @@
         document.getElementById('isAbbrInput').checked = Boolean(card.isAbbr);
         document.getElementById('isVarInput').checked = Boolean(card.isVar);
         document.getElementById('isIdiomInput').checked = Boolean(card.isIdiom);
+        currentCardTags = Array.isArray(card.tags) ? [...card.tags] : [];
         document.getElementById('originInput').value = card.origin || '';
         document.getElementById('meaningInput').value = card.meaning;
         document.getElementById('categoryInput').value = card.category || state.categories[0];
         document.getElementById('noteInput').value = card.note || '';
         if (card.image) {
-          currentImageData = card.image;
-          document.getElementById('imgPreview').src = card.image;
-          document.getElementById('imgPreviewBox').style.display = 'block';
-          if (card.image.startsWith('http')) document.getElementById('imageUrlInput').value = card.image;
+          const isLocal = card.image.startsWith('data:');
+          if (!isLocal && card.image.startsWith('http')) {
+            document.getElementById('imageUrlInput').value = card.image;
+          }
+          loadCropImage(card.image, isLocal);
         }
       } else {
         document.getElementById('cardModalTitle').textContent = '新增流行語單字';
       }
+      renderCurrentCardTags();
       document.getElementById('cardModal').classList.add('open');
     }
 
     function clearImage() {
       currentImageData = '';
+      isCroppedLocal = false;
       document.getElementById('imageFileInput').value = '';
       document.getElementById('imageUrlInput').value = '';
-      document.getElementById('imgPreview').src = '';
-      document.getElementById('imgPreviewBox').style.display = 'none';
+      cropImg.src = '';
+      document.getElementById('imgCropWrap').style.display = 'none';
     }
 
     document.getElementById('btnOpenCard').addEventListener('click', () => openCardModal());
@@ -828,10 +1234,8 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
-        currentImageData = ev.target.result;
         document.getElementById('imageUrlInput').value = '';
-        document.getElementById('imgPreview').src = currentImageData;
-        document.getElementById('imgPreviewBox').style.display = 'block';
+        loadCropImage(ev.target.result, true);
       };
       reader.readAsDataURL(file);
     });
@@ -839,10 +1243,8 @@
     document.getElementById('imageUrlInput').addEventListener('input', () => {
       const url = document.getElementById('imageUrlInput').value.trim();
       if (url) {
-        currentImageData = url;
         document.getElementById('imageFileInput').value = '';
-        document.getElementById('imgPreview').src = url;
-        document.getElementById('imgPreviewBox').style.display = 'block';
+        loadCropImage(url, false);
       } else {
         clearImage();
       }
@@ -851,6 +1253,14 @@
     document.getElementById('cardForm').addEventListener('submit', (e) => {
       e.preventDefault();
       if (!isAdmin) return;
+      // 如果輸入框內還打著未按空白的 #標籤，順便一起收入
+      const pendingTag = document.getElementById('tagTypingInput').value.trim();
+      if (pendingTag) {
+        addTagToCurrentCard(pendingTag);
+        document.getElementById('tagTypingInput').value = '';
+      }
+
+      const finalImage = currentImageData ? exportCroppedDataUrl() : '';
       const id = document.getElementById('editCardId').value;
       const cardData = {
         id: id || 'card-' + Date.now(),
@@ -858,11 +1268,12 @@
         isAbbr: document.getElementById('isAbbrInput').checked,
         isVar: document.getElementById('isVarInput').checked,
         isIdiom: document.getElementById('isIdiomInput').checked,
+        tags: [...currentCardTags],
         origin: document.getElementById('originInput').value.trim(),
         meaning: document.getElementById('meaningInput').value.trim(),
         category: document.getElementById('categoryInput').value,
         note: document.getElementById('noteInput').value.trim(),
-        image: currentImageData
+        image: finalImage
       };
       if (id) {
         const idx = state.cards.findIndex(c => c.id === id);
