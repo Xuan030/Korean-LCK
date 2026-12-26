@@ -323,32 +323,44 @@
       box-shadow: 0 10px 24px rgba(51, 60, 68, 0.12);
     }
 
-    /* === T1 選手專屬粗邊框 + 莫蘭迪卡片底色 === */
+        /* === 沒標選手的一般單字卡：跟著 4 個主題色一起變化 === */
+    .card {
+      border: 3px solid var(--primary);
+      background: var(--surface);
+    }
+
+    /* === T1選手專屬粗邊框 + 溫柔莫蘭迪底色 === */
+    /* Doran：溫柔栗子棕／焦糖奶茶色邊框 */
     .card[data-player="doran"] {
-      border: 3px solid #ba8966;
-      background: #faf3ec;
+      border: 3px solid #a67b5b;
+      background: #f9f2eb;
     }
+    /* Oner：淺暖橘／琥珀色邊框 */
     .card[data-player="oner"] {
-      border: 3px solid #d69860;
-      background: #fcf4ea;
+      border: 3px solid #d98e54;
+      background: #fdf4ea;
     }
+    /* Faker：冷霧黑灰／深海藍邊框 */
     .card[data-player="faker"] {
-      border: 3px solid #4a5869;
-      background: #f0f3f7;
+      border: 3px solid #3d4b5c;
+      background: #eef1f5;
     }
+    /* Peyz：霧面灰藍／尤加利葉灰邊框 */
     .card[data-player="peyz"] {
-      border: 3px solid #748c9e;
-      background: #f1f5f8;
+      border: 3px solid #6e8694;
+      background: #eff4f6;
     }
+    /* Keria：奶油白／淺米杏色邊框 */
     .card[data-player="keria"] {
-      border: 3px solid #c4ae8e;
-      background: #faf6ef;
+      border: 3px solid #d4bfa3;
+      background: #fcf9f2;
     }
+
 
     /* 右上角放大 2 倍、完全壓在邊線上的 Q 版去背小貼紙 */
     .player-sticker-img {
       position: absolute;
-      top: -90px;
+      top: -95px;
       right: 8px;
       width: 96px;
       height: 96px;
