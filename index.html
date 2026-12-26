@@ -796,13 +796,13 @@
       measurementId: "G-MG8551F3CX"
     };
 
-    // === T1 選手標籤識別設定（右上角用去背 PNG；左邊泡泡頭貼用動物 Emoji） ===
+    // === T1 選手標籤識別設定 ===
     const PLAYER_THEMES = [
-      { key: 'doran', img: 'DORAN.png', emoji: '🐿️', label: 'Doran', match: ['doran', '도란', '多蘭', '蘭子', '蘭蘭'] },
-      { key: 'oner',  img: 'ONER.png',  emoji: '🐯', label: 'Oner',  match: ['oner', '오너', '大o', '炫竣'] },
-      { key: 'faker', img: 'FAKER.png', emoji: '🐈‍⬛', label: 'Faker', match: ['faker', '페이커', '李哥', '相赫'] },
-      { key: 'peyz',  img: 'PEYZ.png',  emoji: '🐨', label: 'Peyz',  match: ['peyz', '페이즈', '太子', '小佩'] },
-      { key: 'keria', img: 'KERIA.png', emoji: '🐶', label: 'Keria', match: ['keria', '케리아', '小k', '岷析'] }
+      { key: 'doran', img: 'DORAN.PNG', emoji: '🐿️', label: 'Doran', match: ['doran', '도란'] },
+      { key: 'oner',  img: 'ONER.PNG',  emoji: '🐯', label: 'Oner',  match: ['oner', '오너'] },
+      { key: 'faker', img: 'FAKER.PNG', emoji: '🐈‍⬛', label: 'Faker', match: ['faker', '페이커'] },
+      { key: 'peyz',  img: 'PEYZ.PNG',  emoji: '🐨', label: 'Peyz',  match: ['peyz', '페이즈'] },
+      { key: 'keria', img: 'KERIA.PNG', emoji: '🐶', label: 'Keria', match: ['keria', '케리아'] }
     ];
 
     function detectPlayerFromTags(tags) {
@@ -817,25 +817,12 @@
     }
 
     const defaultState = {
-      title: '競男韓文單字庫',
+      title:'競男翻譯機LOADING...',
       theme: 'blue',
       coverImage: '',
       recentTags: [],
       categories: ['節慶', '日常', '網路流行', '追星/電競'],
       cards: [
-        {
-          id: 'sample-1',
-          word: '멜크',
-          isAbbr: true,
-          isVar: false,
-          isIdiom: false,
-          tags: ['Faker'],
-          origin: '메리 크리스마스',
-          meaning: '聖誕快樂（Merry Christmas）',
-          category: '節慶',
-          note: '韓國年輕人傳訊息常用，簡短又可愛。\n例句：다들 멜크!! (大家聖誕快樂!!)',
-          image: ''
-        }
       ]
     };
 
