@@ -1529,58 +1529,127 @@
         let pressTimer = null;
         let isDragging = false;
         let hasDragged = false;
+        let startX = 0;
+        let startY = 0;
+        let ghost = null;
+        let offsetX = 0;
+        let offsetY = 0;
 
-        const startDrag = (e) => {
-          isDragging = true;
-          hasDragged = true;
-          pill.classList.add('dragging');
-          pill.style.touchAction = 'none';
-          try { pill.setPointerCapture(e.pointerId); } catch {}
-          if (navigator.vibrate) navigator.vibrate(25);
+        const createGhost = (clientX, clientY) => {
+          const rect = pill.getBoundingClientRect();
+          offsetX = clientX - rect.left;
+          offsetY = clientY - rect.top;
+          ghost = pill.cloneNode(true);
+          ghost.style.position = 'fixed';
+          ghost.style.left = `${rect.left}px`;
+          ghost.style.top = `${rect.top}px`;
+          ghost.style.width = `${rect.width}px`;
+          ghost.style.height = `${rect.height}px`;
+          ghost.style.margin = '0';
+          ghost.style.zIndex = '9999';
+          ghost.style.pointerEvents = 'none';
+          ghost.style.transform = 'scale(1.08)';
+          ghost.style.boxShadow = '0 10px 24px rgba(0, 0, 0, 0.22)';
+          ghost.style.transition = 'none';
+          document.body.appendChild(ghost);
+          pill.style.opacity = '0.25';
         };
 
+        const moveItem = (clientX, clientY) => {
+          if (ghost) {
+            ghost.style.left = `${clientX - offsetX}px`;
+            ghost.style.top = `${clientY - offsetY}px`;
+          }
+          // 直接用座標判斷游標/手指滑過哪顆膠囊（手機跟電腦都適用，不會被鎖住）
+          const pills = [...bar.querySelectorAll('.tag-pill[data-tag]')];
+          for (const target of pills) {
+            if (target === pill) continue;
+            const rect = target.getBoundingClientRect();
+            const midX = rect.left + rect.width / 2;
+            const fromIdx = pills.indexOf(pill);
+            const toIdx = pills.indexOf(target);
+            if (fromIdx < toIdx && clientX > midX) {
+              bar.insertBefore(pill, target.nextSibling);
+              break;
+            } else if (fromIdx > toIdx && clientX < midX) {
+              bar.insertBefore(pill, target);
+              break;
+            }
+          }
+        };
+
+        const cleanupDrag = () => {
+          clearTimeout(pressTimer);
+          pressTimer = null;
+          if (!isDragging) return;
+          isDragging = false;
+          pill.style.opacity = '';
+          pill.classList.remove('dragging');
+          if (ghost) {
+            ghost.remove();
+            ghost = null;
+          }
+          document.removeEventListener('pointermove', onDocMove);
+          document.removeEventListener('pointerup', onDocUp);
+          document.removeEventListener('pointercancel', onDocUp);
+          document.removeEventListener('touchmove', onTouchBlock);
+          const newOrder = [...bar.querySelectorAll('.tag-pill[data-tag]')].map(b => b.dataset.tag);
+          saveTagOrder(newOrder);
+        };
+
+        const onTouchBlock = (e) => {
+          if (isDragging) e.preventDefault();
+        };
+
+        const onDocMove = (e) => {
+          if (!isDragging) {
+            // 如果還沒長按滿 0.35 秒就滑動超過 8px，代表使用者只是想橫向捲動標籤列，取消拖移
+            if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
+              clearTimeout(pressTimer);
+              pressTimer = null;
+            }
+            return;
+          }
+          e.preventDefault();
+          moveItem(e.clientX, e.clientY);
+        };
+
+        const onDocUp = () => {
+          cleanupDrag();
+        };
 
         pill.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
           hasDragged = false;
-          pressTimer = setTimeout(() => startDrag(e), 400);
+          startX = e.clientX;
+          startY = e.clientY;
+          pressTimer = setTimeout(() => {
+            isDragging = true;
+            hasDragged = true;
+            pill.classList.add('dragging');
+            createGhost(startX, startY);
+            if (navigator.vibrate) navigator.vibrate(25);
+            document.addEventListener('pointermove', onDocMove, { passive: false });
+            document.addEventListener('pointerup', onDocUp);
+            document.addEventListener('pointercancel', onDocUp);
+            document.addEventListener('touchmove', onTouchBlock, { passive: false });
+          }, 350);
         });
 
         pill.addEventListener('pointermove', (e) => {
-          if (!isDragging) return;
-          e.preventDefault();
-          const el = document.elementFromPoint(e.clientX, e.clientY);
-          const target = el ? el.closest('.tag-pill[data-tag]') : null;
-          if (target && target !== pill && target.parentElement === bar) {
-            const pills = [...bar.querySelectorAll('.tag-pill[data-tag]')];
-            const fromIdx = pills.indexOf(pill);
-            const toIdx = pills.indexOf(target);
-            if (fromIdx < toIdx) {
-              bar.insertBefore(pill, target.nextSibling);
-            } else {
-              bar.insertBefore(pill, target);
-            }
+          if (!isDragging && pressTimer && Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
+            clearTimeout(pressTimer);
+            pressTimer = null;
           }
         });
+        pill.addEventListener('pointerup', () => { if (!isDragging) clearTimeout(pressTimer); });
+        pill.addEventListener('pointercancel', () => { if (!isDragging) clearTimeout(pressTimer); });
 
-                const endDrag = (e) => {
-          clearTimeout(pressTimer);
-          if (isDragging) {
-            isDragging = false;
-            pill.classList.remove('dragging');
-            pill.style.touchAction = '';
-            try { if (e && e.pointerId != null) pill.releasePointerCapture(e.pointerId); } catch {}
-            const newOrder = [...bar.querySelectorAll('.tag-pill[data-tag]')].map(b => b.dataset.tag);
-            saveTagOrder(newOrder);
+        pill.addEventListener('click', (e) => {
+          if (hasDragged) {
+            e.preventDefault();
+            return;
           }
-        };
-
-
-        pill.addEventListener('pointerup', endDrag);
-        pill.addEventListener('pointercancel', endDrag);
-        pill.addEventListener('pointerleave', () => { if (!isDragging) clearTimeout(pressTimer); });
-
-        pill.addEventListener('click', () => {
-          if (hasDragged) return; // 剛拖完不觸發篩選
           activeTagFilter = activeTagFilter.toLowerCase() === tag.toLowerCase() ? 'all' : tag;
           renderTagFilterBar();
           renderCards();
