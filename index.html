@@ -1029,6 +1029,8 @@
    <div class="chosung-bar" id="chosungBar"></div>
  </div>
  <div class="tag-filter-bar" id="tagFilterBar"></div>
+    <div class="card-grid" id="cardGrid"></div>
+  </div>
 
 
   <!-- 新增 / 編輯單字卡 Modal -->
@@ -1200,15 +1202,20 @@
 
     function getRandomAvatarForCard(cardId) {
       const key = String(cardId || '');
+      let num;
       if (assignedAvatarMap.has(key)) {
-        return `Random${assignedAvatarMap.get(key)}.PNG`;
+        num = assignedAvatarMap.get(key);
+      } else {
+        // 依序從洗好牌的清單取下一張（前 30 張保證不重複）
+        num = shuffledAvatarPool[avatarPickIndex % shuffledAvatarPool.length];
+        avatarPickIndex++;
+        assignedAvatarMap.set(key, num);
       }
-      // 依序從洗好牌的清單取下一張（前 30 張保證不重複）
-      const num = shuffledAvatarPool[avatarPickIndex % shuffledAvatarPool.length];
-      avatarPickIndex++;
-      assignedAvatarMap.set(key, num);
-      return `Random${num}.PNG`;
+      // 補零成兩位數（例：1 -> 01、9 -> 09）並加上資料夾路徑與 .jpg
+      const paddedNum = String(num).padStart(2, '0');
+      return `random/Random${paddedNum}.jpg`;
     }
+
 
     const defaultState = {
       title: '競男翻譯機LOADING...',
