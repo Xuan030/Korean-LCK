@@ -362,15 +362,16 @@
       background: #FCEEE9;
     }
 
-    .card-img {
+       .card-img {
       width: 100%;
-      height: auto;
+      aspect-ratio: 2 / 1;
       object-fit: cover;
       background: rgba(0, 0, 0, 0.03);
       display: block;
       cursor: zoom-in;
       transition: opacity 0.2s;
     }
+
     .card-img:hover { opacity: 0.92; }
 
     .card-body {
@@ -605,10 +606,10 @@
 
     /* 圖片拖曳框選裁切預覽區 */
     .img-crop-wrap { margin-top: 8px; display: none; }
-    .crop-viewport {
+        .crop-viewport {
       position: relative;
       width: 100%;
-      height: 190px;
+      aspect-ratio: 2 / 1;
       border-radius: 10px;
       overflow: hidden;
       background: #f0f2f5;
@@ -617,6 +618,7 @@
       touch-action: none;
       user-select: none;
     }
+
     .crop-viewport:active { cursor: grabbing; }
     .crop-viewport img {
       position: absolute;
@@ -735,6 +737,7 @@
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
       transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
     }
     .tag-pill.active {
@@ -1511,8 +1514,11 @@
           isDragging = true;
           hasDragged = true;
           pill.classList.add('dragging');
+          pill.style.touchAction = 'none';
+          try { pill.setPointerCapture(e.pointerId); } catch {}
           if (navigator.vibrate) navigator.vibrate(25);
         };
+
 
         pill.addEventListener('pointerdown', (e) => {
           hasDragged = false;
@@ -1536,15 +1542,18 @@
           }
         });
 
-        const endDrag = () => {
+                const endDrag = (e) => {
           clearTimeout(pressTimer);
           if (isDragging) {
             isDragging = false;
             pill.classList.remove('dragging');
+            pill.style.touchAction = '';
+            try { if (e && e.pointerId != null) pill.releasePointerCapture(e.pointerId); } catch {}
             const newOrder = [...bar.querySelectorAll('.tag-pill[data-tag]')].map(b => b.dataset.tag);
             saveTagOrder(newOrder);
           }
         };
+
 
         pill.addEventListener('pointerup', endDrag);
         pill.addEventListener('pointercancel', endDrag);
