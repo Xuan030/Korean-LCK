@@ -535,6 +535,7 @@
       font-weight: 700;
       color: var(--text-main);
       opacity: 0.9;
+      -webkit-text-stroke: 0.35px var(--text-main);
     }
     .note-date {
       font-size: 0.68rem;
@@ -1048,44 +1049,53 @@
     }
 
 
-     /* === 選手名言語錄彈跳卡片 === */
+    /* === 選手名言語錄彈跳卡片（以韓文語錄本身為絕對正中央） === */
     .quote-card {
+      position: relative;
       background: linear-gradient(160deg, #1b1111 0%, #3a1212 60%, #5c1919 100%);
       color: #fff;
       border-radius: 18px;
-      padding: 24px 22px 14px; /* 最右邊的 14px 是底部留白 */
-      min-height: 190px;       /* 卡片最小高度，數字越大卡片越高 */
+      padding: 20px 22px;
+      min-height: 195px;       /* 卡片高度 */
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: center; /* 讓韓文語錄本身垂直置中 */
+      align-items: center;
       text-align: center;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
       border: 1.5px solid rgba(255, 255, 255, 0.16);
-      position: relative;
     }
     .quote-kr {
       font-family: "GriunOksooni", "Noto Sans TC", sans-serif;
-      font-size: 1.65rem;      /* 【改韓文字大小】 */
+      font-size: 1.45rem;
       line-height: 1.45;
-      margin-top: auto;        /* 搭配下方 auto 讓韓文+中文整體置中 */
-      margin-bottom: 4px;      /* 跟中文翻譯貼近的距離 */
+      margin: 0;
       word-break: keep-all;
+      position: relative;
     }
-     .quote-zh {
+    .quote-zh {
       font-family: "ChenYu", "Noto Sans TC", sans-serif;
-      font-size: 1.05rem;
+      font-size: 1.1rem;
       line-height: 1.45;
       color: rgba(255, 255, 255, 0.9);
-      margin-bottom: auto;
-      font-weight: 700;                              /* 基礎加粗 */
-      -webkit-text-stroke: 0.4px rgba(255, 255, 255, 0.9); /* 幫字體加一點厚度 */
+      font-weight: 700;
+      -webkit-text-stroke: 0.4px rgba(255, 255, 255, 0.9);
+      /* 讓中文緊貼韓文下方，不把韓文往上推 */
+      position: absolute;
+      top: calc(50% + 20px);   /* 想更貼近韓文就調小，想遠一點就調大 */
+      left: 22px;
+      right: 22px;
     }
     .quote-author {
       font-family: "TmoneyRegular", "Noto Sans TC", sans-serif;
-      font-size: 0.8rem;      /* 【改人名大小】 */
+      font-size: 0.88rem;
       color: #f2bebe;
       font-weight: 600;
-      margin-top: 18px;        /* 跟中文翻譯之間保有的最小間距 */
+      /* 人名單獨釘在最底部 */
+      position: absolute;
+      bottom: 14px;            /* 離底部的距離 */
+      left: 22px;
+      right: 22px;
     }
 
 /* === 手機版專屬放大 === */
@@ -1105,7 +1115,7 @@
       .note-avatar-img { width: 45px; height: 45px; }
       .note-nickname { font-size: 1rem; }
       .note-date { font-size: 0.65rem; }
-      .note-bubble { font-size: 1.2rem; padding: 4px 14px; line-height: 1.2; }
+      .note-bubble { font-size: 1.2rem; padding: 6px 14px; line-height: 1.35; }
       .note-time { font-size: 0.55rem; }
     }
 
