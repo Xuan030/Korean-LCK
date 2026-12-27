@@ -152,7 +152,7 @@
 
     @media (min-width: 601px) {
       .cover-banner img {
-        object-position: center 50%; /* 只會調整電腦版，數字越大顯示越下面 */
+        object-position: center 40%; /* 只會調整電腦版，數字越大顯示越下面 */
       }
     }
 
@@ -411,12 +411,13 @@
       background: rgba(255, 255, 255, 0.45);
       border-radius: 0 6px 6px 0;
     }
-    /* === 選手專屬備註區左邊線配色（搭配各自卡片邊框色） === */
-    .card[data-player="doran"] .card-remark { border-left-color: #8A5A3B; }
-    .card[data-player="oner"] .card-remark  { border-left-color: #B07D2B; }
-    .card[data-player="faker"] .card-remark { border-left-color: #6E7073; }
-    .card[data-player="peyz"] .card-remark  { border-left-color: #5E7899; }
-    .card[data-player="keria"] .card-remark { border-left-color: #7A5442; }
+
+       /* === 選手專屬備註區左邊線配色（柔和半透明版） === */
+    .card[data-player="doran"] .card-remark { border-left-color: rgba(138, 90, 59, 0.4); }
+    .card[data-player="oner"] .card-remark  { border-left-color: rgba(176, 125, 43, 0.4); }
+    .card[data-player="faker"] .card-remark { border-left-color: rgba(110, 112, 115, 0.4); }
+    .card[data-player="peyz"] .card-remark  { border-left-color: rgba(94, 120, 153, 0.4); }
+    .card[data-player="keria"] .card-remark { border-left-color: rgba(122, 84, 66, 0.4); }
 
 
     /* === 擬真 Bubble 對話氣泡區（照片圓形頭貼 + 多行自適應寬度氣泡） === */
