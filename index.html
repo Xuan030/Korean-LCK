@@ -264,7 +264,7 @@
       padding: 12px;
       border-radius: 14px;
       box-shadow: var(--card-shadow);
-      margin-bottom: 60px; /* 拉大搜尋框與單字卡之間的距離，讓 Q 版小圖有空間探出 */
+      margin-bottom: 60px; /* 保留搜尋框底下的間距 */
     }
 
     .toolbar input[type="text"] {
@@ -280,8 +280,8 @@
 
     .toolbar select {
       flex: 1;
-      min-width: 120px;
-      padding: 8px 12px;
+      min-width: 112px;
+      padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 0.88rem;
@@ -289,21 +289,26 @@
       outline: none;
     }
 
-    /* 電腦版：單張卡片加寬，垂直間距拉大配合壓在邊線上的大 Q 版小圖 */
+    .btn-random {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    /* 卡片與卡片之間的間距已縮小 */
     .card-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 58px 20px;
-      padding-top: 8px;
+      gap: 18px 20px;
+      padding-top: 4px;
     }
 
-    /* 手機版：放寬卡片、拉開卡片間距 */
     @media (max-width: 600px) {
       .card-grid {
         grid-template-columns: 1fr;
         max-width: 100%;
-        padding: 8px 2px 0;
-        gap: 58px;
+        padding: 4px 2px 0;
+        gap: 18px;
       }
     }
 
@@ -312,10 +317,10 @@
       background: var(--surface);
       border-radius: 14px;
       box-shadow: var(--card-shadow);
-      overflow: visible;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      border: 2px solid var(--border);
+      border: 3px solid var(--primary);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .card:hover {
@@ -323,51 +328,31 @@
       box-shadow: 0 10px 24px rgba(51, 60, 68, 0.12);
     }
 
-        /* === 沒標選手的一般單字卡：跟著 4 個主題色一起變化 === */
-    .card {
-      border: 3px solid var(--primary);
-      background: var(--surface);
-    }
-
-    /* === T1選手專屬粗邊框 + 溫柔莫蘭迪底色 === */
-    /* Doran：溫柔栗子棕／焦糖奶茶色邊框 */
+    /* === T1選手專屬粗邊框 + 柔和莫蘭迪底色（取自參考圖） === */
+    /* Doran：栗子棕邊框 + 淺蜜桃奶茶米底色 */
     .card[data-player="doran"] {
-      border: 3px solid #a67b5b;
-      background: #f9f2eb;
+      border: 3px solid #8A5A3B;
+      background: #FBE6D6;
     }
-    /* Oner：淺暖橘／琥珀色邊框 */
+    /* Oner：焦糖芥末棕邊框 + 奶油暖黃底色 */
     .card[data-player="oner"] {
-      border: 3px solid #d98e54;
-      background: #fdf4ea;
+      border: 3px solid #B07D2B;
+      background: #FEF0C3;
     }
-    /* Faker：冷霧黑灰／深海藍邊框 */
+    /* Faker：深冷霧灰邊框 + 淺霧白灰底色 */
     .card[data-player="faker"] {
-      border: 3px solid #3d4b5c;
-      background: #eef1f5;
+      border: 3px solid #6E7073;
+      background: #EFEFF1;
     }
-    /* Peyz：霧面灰藍／尤加利葉灰邊框 */
+    /* Peyz：霧面灰藍邊框 + 寶寶淺藍底色 */
     .card[data-player="peyz"] {
-      border: 3px solid #6e8694;
-      background: #eff4f6;
+      border: 3px solid #5E7899;
+      background: #E3ECF6;
     }
-    /* Keria：奶油白／淺米杏色邊框 */
+    /* Keria：溫柔可可棕邊框 + 淡粉奶霜白底色 */
     .card[data-player="keria"] {
-      border: 3px solid #d4bfa3;
-      background: #fcf9f2;
-    }
-
-
-    /* 右上角放大 2 倍、完全壓在邊線上的 Q 版去背小貼紙 */
-    .player-sticker-img {
-      position: absolute;
-      top: -105px;
-      right: 8px;
-      width: 110px;
-      height: 110px;
-      object-fit: contain;
-      z-index: 6;
-      pointer-events: none;
-      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+      border: 3px solid #7A5442;
+      background: #FCEEE9;
     }
 
     .card-img {
@@ -377,7 +362,6 @@
       background: rgba(0, 0, 0, 0.03);
       display: block;
       cursor: zoom-in;
-      border-radius: 11px 11px 0 0;
       transition: opacity 0.2s;
     }
     .card-img:hover { opacity: 0.92; }
@@ -391,12 +375,12 @@
     }
 
     .card-badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-    .card-category { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 16px; background: rgba(107, 129, 140, 0.12); color: var(--primary); }
+    .card-category { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 16px; background: rgba(107, 129, 140, 0.14); color: var(--text-main); }
     .card-abbr-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 16px; background: var(--abbr-bg); color: var(--abbr-text); }
     .card-var-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 16px; background: var(--var-bg); color: var(--var-text); }
     .card-idiom-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 16px; background: var(--idiom-bg); color: var(--idiom-text); }
-    .card-tag-badge { font-size: 0.71rem; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: var(--tag-bg); color: var(--tag-text); cursor: pointer; }
-    .card-tag-badge:hover { opacity: 0.8; }
+    .card-tag-badge { font-size: 0.71rem; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: rgba(255, 255, 255, 0.65); color: var(--text-main); cursor: pointer; }
+    .card-tag-badge:hover { background: rgba(255, 255, 255, 0.9); }
 
     /* 電腦與手機統一：韓文與詞義排在同一行 */
     .card-main-row {
@@ -409,6 +393,7 @@
     .card-word { font-size: 1.24rem; font-weight: 800; color: var(--text-main); line-height: 1.25; }
     .card-meaning { font-size: 0.94rem; font-weight: 600; color: var(--text-main); opacity: 0.88; line-height: 1.3; }
     .card-origin { font-size: 0.8rem; color: var(--text-muted); }
+
     .card-remark {
       font-size: 0.78rem;
       color: var(--text-muted);
@@ -417,71 +402,56 @@
       margin-top: 4px;
       padding: 6px 9px;
       border-left: 3px solid rgba(107, 129, 140, 0.35);
-      background: rgba(0, 0, 0, 0.025);
+      background: rgba(255, 255, 255, 0.45);
       border-radius: 0 6px 6px 0;
     }
 
-
-    /* === 聊天室對話泡泡風格例句區（頭貼在氣泡外 + 氣泡左小尖角） === */
+    /* === 擬真 Bubble 對話氣泡區（照片圓形頭貼 + 多行自適應寬度氣泡） === */
     .card-note-row {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
+      gap: 9px;
       margin-top: 6px;
     }
-    .note-avatar-emoji {
-      width: 34px;
-      height: 34px;
+    .note-avatar-img {
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
+      object-fit: cover;
       background: #fff;
       border: 1.5px solid rgba(0, 0, 0, 0.08);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.15rem;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
       flex-shrink: 0;
     }
-    .note-bubble {
-      position: relative;
+    .note-bubbles-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
       flex: 1;
-      font-size: 0.8rem;
-      color: var(--text-main);
+      min-width: 0;
+    }
+    .note-bubble {
+      display: inline-block;
+      width: fit-content;
+      max-width: 100%;
+      font-size: 0.82rem;
+      color: #2b2f36;
       background: #ffffff;
-      padding: 8px 12px;
-      border-radius: 4px 14px 14px 14px;
-      line-height: 1.45;
-      white-space: pre-wrap;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-      border: 1px solid rgba(0, 0, 0, 0.06);
+      padding: 7px 13px;
+      border-radius: 16px;
+      line-height: 1.42;
+      word-break: break-word;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      border: 1px solid rgba(0, 0, 0, 0.05);
     }
-    .note-bubble.has-tail::before {
-      content: "";
-      position: absolute;
-      left: -7px;
-      top: 10px;
-      width: 0;
-      height: 0;
-      border-top: 5px solid transparent;
-      border-bottom: 5px solid transparent;
-      border-right: 7px solid #ffffff;
-      filter: drop-shadow(-1px 0 0 rgba(0, 0, 0, 0.06));
+    .note-bubble:first-child {
+      border-top-left-radius: 5px;
     }
-
-    .card[data-player="doran"] .note-bubble { background: #fff9f3; border-color: rgba(186, 137, 102, 0.25); color: #5e4431; }
-    .card[data-player="doran"] .note-bubble.has-tail::before { border-right-color: #fff9f3; }
-    .card[data-player="oner"] .note-bubble { background: #fffaf4; border-color: rgba(214, 152, 96, 0.28); color: #664424; }
-    .card[data-player="oner"] .note-bubble.has-tail::before { border-right-color: #fffaf4; }
-    .card[data-player="faker"] .note-bubble { background: #f8fafc; border-color: rgba(74, 88, 105, 0.22); color: #2f3b4a; }
-    .card[data-player="faker"] .note-bubble.has-tail::before { border-right-color: #f8fafc; }
-    .card[data-player="peyz"] .note-bubble { background: #f7fafc; border-color: rgba(116, 140, 158, 0.25); color: #364a59; }
-    .card[data-player="peyz"] .note-bubble.has-tail::before { border-right-color: #f7fafc; }
-    .card[data-player="keria"] .note-bubble { background: #fffcf7; border-color: rgba(196, 174, 142, 0.32); color: #574a37; }
-    .card[data-player="keria"] .note-bubble.has-tail::before { border-right-color: #fffcf7; }
 
     .card-footer {
       padding: 7px 12px;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
       display: flex;
       justify-content: flex-end;
       gap: 6px;
@@ -553,6 +523,7 @@
       border: none;
       cursor: pointer;
     }
+    /* 歷史標籤限制最多顯示 2 行（超過自動隱藏，不掉到第 3 行） */
     .recent-tags {
       display: flex;
       flex-wrap: wrap;
@@ -561,14 +532,17 @@
       margin-top: 6px;
       font-size: 0.75rem;
       color: var(--text-muted);
+      max-height: 56px;
+      overflow: hidden;
     }
     .recent-tag-btn {
       background: rgba(0, 0, 0, 0.05);
       color: var(--text-main);
-      padding: 2px 8px;
+      padding: 3px 8px;
       border-radius: 6px;
       font-size: 0.74rem;
       font-weight: 500;
+      line-height: 1.3;
     }
     .recent-tag-btn:hover { background: rgba(0, 0, 0, 0.1); }
 
@@ -615,6 +589,23 @@
     .category-item { display: flex; align-items: center; gap: 5px; }
     .category-item input { flex: 1; min-width: 0; padding: 7px 9px; border: 1px solid #d0d7de; border-radius: 8px; font-size: 0.88rem; }
     .btn-order { padding: 6px 9px; font-size: 0.82rem; line-height: 1; }
+
+    /* 隨機抽卡彈跳視窗 */
+    .random-modal-box {
+      background: transparent;
+      width: 100%;
+      max-width: 420px;
+      max-height: 90vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .random-modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
 
     /* 全螢幕圖片放大檢視器 (Lightbox) */
     .lightbox-overlay {
@@ -706,6 +697,12 @@
         <option value="idiom">僅顯示慣用語</option>
         <option value="normal">一般詞彙</option>
       </select>
+      <select id="sortOrder" title="排序方式">
+        <option value="newest">最新排序</option>
+        <option value="oldest">最舊排序</option>
+        <option value="korean">韓文字母 (가나다)</option>
+      </select>
+      <button type="button" class="btn-outline btn-random" id="btnRandomCard">🎲 隨機抽卡</button>
     </div>
 
     <div class="card-grid" id="cardGrid"></div>
@@ -757,8 +754,8 @@
           <select id="categoryInput"></select>
         </div>
         <div class="form-group">
-          <label>例句</label>
-          <textarea id="noteInput" placeholder="可紀錄使用情境或例句..."></textarea>
+          <label>例句（按 Enter 換行會自動分成多顆對話氣泡）</label>
+          <textarea id="noteInput" placeholder="可紀錄使用情境或例句，按 Enter 換行即拆成另一顆氣泡..."></textarea>
         </div>
         <div class="form-group">
           <label>備註</label>
@@ -804,6 +801,17 @@
     </div>
   </div>
 
+  <!-- 隨機抽卡彈跳視窗 -->
+  <div class="modal-overlay" id="randomModal">
+    <div class="random-modal-box">
+      <div id="randomCardContainer"></div>
+      <div class="random-modal-actions">
+        <button type="button" class="btn-primary" id="btnDrawAgain">🎲 再抽一張</button>
+        <button type="button" class="btn-outline" id="btnCloseRandom">關閉</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 全螢幕圖片放大檢視器 (Lightbox) -->
   <div class="lightbox-overlay" id="lightboxOverlay">
     <button type="button" class="lightbox-close" id="lightboxClose" aria-label="關閉">&times;</button>
@@ -812,6 +820,9 @@
 
   <script>
     const ADMIN_EMAIL = "qwesammy8@gmail.com";
+
+    // === 未標註選手時的隨機頭貼總數（之後增加新圖片，直接改這個數字就好！） ===
+    const RANDOM_AVATAR_COUNT = 30;
 
     const firebaseConfig = {
       apiKey: "AIzaSyBYWvzO9jvPcJgrLQyCgf4tQv4tICYTTd4",
@@ -824,13 +835,13 @@
       measurementId: "G-MG8551F3CX"
     };
 
-    // === T1 選手標籤識別設定 ===
+    // === T1 選手標籤識別設定（對應大寫 .PNG 檔名） ===
     const PLAYER_THEMES = [
-      { key: 'doran', img: 'DORAN.PNG', emoji: '🐿️', label: 'Doran', match: ['doran', '도란'] },
-      { key: 'oner',  img: 'ONER.PNG',  emoji: '🐯', label: 'Oner',  match: ['oner', '오너'] },
-      { key: 'faker', img: 'FAKER.PNG', emoji: '🐈‍⬛', label: 'Faker', match: ['faker', '페이커'] },
-      { key: 'peyz',  img: 'PEYZ.PNG',  emoji: '🐨', label: 'Peyz',  match: ['peyz', '페이즈'] },
-      { key: 'keria', img: 'KERIA.PNG', emoji: '🐶', label: 'Keria', match: ['keria', '케리아'] }
+      { key: 'doran', img: 'DORAN.PNG', label: 'Doran', match: ['doran', '도란'] },
+      { key: 'oner',  img: 'ONER.PNG',  label: 'Oner',  match: ['oner', '오너'] },
+      { key: 'faker', img: 'FAKER.PNG', label: 'Faker', match: ['faker', '페이커'] },
+      { key: 'peyz',  img: 'PEYZ.PNG',  label: 'Peyz',  match: ['peyz', '페이즈'] },
+      { key: 'keria', img: 'KERIA.PNG', label: 'Keria', match: ['keria', '케리아'] }
     ];
 
     function detectPlayerFromTags(tags) {
@@ -844,14 +855,19 @@
       return null;
     }
 
+    function getRandomAvatarForCard(cardId) {
+      const hash = String(cardId || '').split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+      const num = (hash % RANDOM_AVATAR_COUNT) + 1;
+      return `Random${num}.PNG`;
+    }
+
     const defaultState = {
-      title:'競男翻譯機LOADING...',
+      title: '競男翻譯機LOADING...',
       theme: 'blue',
       coverImage: '',
       recentTags: [],
       categories: ['節慶', '日常', '網路流行', '追星/電競'],
-      cards: [
-      ]
+      cards: []
     };
 
     let state = JSON.parse(JSON.stringify(defaultState));
@@ -867,6 +883,7 @@
     const btnAuth = document.getElementById('btnAuth');
     const lightboxOverlay = document.getElementById('lightboxOverlay');
     const lightboxImg = document.getElementById('lightboxImg');
+    const randomModal = document.getElementById('randomModal');
     const cropViewport = document.getElementById('cropViewport');
     const cropImg = document.getElementById('cropImg');
     const cropZoom = document.getElementById('cropZoom');
@@ -888,8 +905,9 @@
       if (e.target === lightboxOverlay) closeLightbox();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && lightboxOverlay.classList.contains('open')) {
-        closeLightbox();
+      if (e.key === 'Escape') {
+        if (lightboxOverlay.classList.contains('open')) closeLightbox();
+        if (randomModal.classList.contains('open')) randomModal.classList.remove('open');
       }
     });
 
@@ -978,13 +996,13 @@
         currentCardTags.push(cleaned);
       }
       if (!Array.isArray(state.recentTags)) state.recentTags = [];
-      state.recentTags = [cleaned, ...state.recentTags.filter(t => t !== cleaned)].slice(0, 5);
+      state.recentTags = [cleaned, ...state.recentTags.filter(t => t !== cleaned)].slice(0, 15);
       renderCurrentCardTags();
     }
 
     function renderRecentTagsBox() {
       const box = document.getElementById('recentTagsBox');
-      const list = Array.isArray(state.recentTags) ? state.recentTags.slice(0, 5) : [];
+      const list = Array.isArray(state.recentTags) ? state.recentTags.slice(0, 15) : [];
       if (list.length === 0) {
         box.innerHTML = '';
         return;
@@ -1093,13 +1111,88 @@
       return canvas.toDataURL('image/jpeg', 0.88);
     }
 
-    function renderCards() {
-      const grid = document.getElementById('cardGrid');
+    // 建立單張卡片 DOM（供列表與隨機抽卡彈跳視窗共用）
+    function buildCardElement(card, showActions = true) {
+      const el = document.createElement('div');
+      el.className = 'card';
+      const cardTags = Array.isArray(card.tags) ? card.tags : [];
+      const player = detectPlayerFromTags(cardTags);
+      if (player) {
+        el.setAttribute('data-player', player.key);
+      }
+
+      const avatarSrc = player ? player.img : getRandomAvatarForCard(card.id);
+      const avatarAlt = player ? player.label : '頭貼';
+      const tagsHtml = cardTags.map(t => `<span class="card-tag-badge" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</span>`).join('');
+
+      // 依換行符號拆分成多顆自適應寬度對話氣泡
+      let noteHtml = '';
+      if (card.note) {
+        const lines = card.note.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+        if (lines.length > 0) {
+          const bubblesHtml = lines.map(line => `<div class="note-bubble">${escapeHtml(line)}</div>`).join('');
+          noteHtml = `<div class="card-note-row">
+            <img class="note-avatar-img" src="${avatarSrc}" alt="${escapeHtml(avatarAlt)}">
+            <div class="note-bubbles-col">${bubblesHtml}</div>
+          </div>`;
+        }
+      }
+
+      const remarkHtml = card.remark
+        ? `<div class="card-remark">${escapeHtml(card.remark)}</div>`
+        : '';
+
+      const footerHtml = showActions
+        ? `<div class="card-footer admin-only">
+            <button class="btn-outline btn-edit" data-id="${card.id}">編輯</button>
+            <button class="btn-danger btn-del" data-id="${card.id}">刪除</button>
+          </div>`
+        : '';
+
+      el.innerHTML = `
+        ${card.image ? `<img class="card-img" src="${card.image}" alt="${escapeHtml(card.word)}" title="點擊放大檢視">` : ''}
+        <div class="card-body">
+          <div class="card-badges">
+            <span class="card-category">${escapeHtml(card.category || '未分類')}</span>
+            ${card.isAbbr ? `<span class="card-abbr-badge">縮略語</span>` : ''}
+            ${card.isVar ? `<span class="card-var-badge">變體</span>` : ''}
+            ${card.isIdiom ? `<span class="card-idiom-badge">慣用語</span>` : ''}
+            ${tagsHtml}
+          </div>
+          <div class="card-main-row">
+            <span class="card-word">${escapeHtml(card.word)}</span>
+            <span class="card-meaning">${escapeHtml(card.meaning)}</span>
+          </div>
+          ${card.origin ? `<div class="card-origin">原詞：${escapeHtml(card.origin)}</div>` : ''}
+          ${noteHtml}
+          ${remarkHtml}
+        </div>
+        ${footerHtml}
+      `;
+
+      const cardImg = el.querySelector('.card-img');
+      if (cardImg) {
+        cardImg.addEventListener('click', () => openLightbox(card.image, card.word));
+      }
+      if (showActions) {
+        el.querySelectorAll('.card-tag-badge').forEach(b => {
+          b.addEventListener('click', () => {
+            document.getElementById('searchInput').value = `#${b.dataset.tag}`;
+            renderCards();
+          });
+        });
+        el.querySelector('.btn-edit').addEventListener('click', () => openCardModal(card.id));
+        el.querySelector('.btn-del').addEventListener('click', () => deleteCard(card.id));
+      }
+      return el;
+    }
+
+    function getFilteredCards() {
       const query = document.getElementById('searchInput').value.trim().toLowerCase().replace(/^#/, '');
       const filterCat = document.getElementById('filterCategory').value;
       const filterTag = document.getElementById('filterTag').value;
 
-      const filtered = state.cards.filter(card => {
+      return state.cards.filter(card => {
         const matchCat = filterCat === 'all' || card.category === filterCat;
         const isAbbr = Boolean(card.isAbbr);
         const isVar = Boolean(card.isVar);
@@ -1116,10 +1209,21 @@
           card.meaning.toLowerCase().includes(query) ||
           (card.note && card.note.toLowerCase().includes(query)) ||
           (card.remark && card.remark.toLowerCase().includes(query)) ||
-
           cardTags.some(t => t.toLowerCase().includes(query));
         return matchCat && matchTag && matchQuery;
       });
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cardGrid');
+      const sortOrder = document.getElementById('sortOrder').value;
+      let filtered = getFilteredCards();
+
+      if (sortOrder === 'oldest') {
+        filtered = [...filtered].reverse();
+      } else if (sortOrder === 'korean') {
+        filtered = [...filtered].sort((a, b) => (a.word || '').localeCompare(b.word || '', 'ko'));
+      }
 
       grid.innerHTML = '';
       if (filtered.length === 0) {
@@ -1128,72 +1232,31 @@
       }
 
       filtered.forEach(card => {
-        const el = document.createElement('div');
-        el.className = 'card';
-        const cardTags = Array.isArray(card.tags) ? card.tags : [];
-        const player = detectPlayerFromTags(cardTags);
-        if (player) {
-          el.setAttribute('data-player', player.key);
-        }
-
-        const tagsHtml = cardTags.map(t => `<span class="card-tag-badge" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</span>`).join('');
-        const hash = String(card.id).split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-const randomLeft = 10 + (hash % 65); // 會在距離左邊 10% ～ 75% 之間錯開分布
-const stickerHtml = player ? `<img class="player-sticker-img" src="${player.img}" alt="${player.label}" style="left: ${randomLeft}%; right: auto;">` : '';
-
-
-        // 聊天室對話泡泡結構：頭貼在氣泡外左側 + 氣泡帶尖角
-        const noteHtml = card.note
-          ? `<div class="card-note-row">
-              ${player ? `<div class="note-avatar-emoji">${player.emoji}</div>` : ''}
-              <div class="note-bubble ${player ? 'has-tail' : ''}">${escapeHtml(card.note)}</div>
-            </div>`
-          : '';
-        const remarkHtml = card.remark
-          ? `<div class="card-remark">${escapeHtml(card.remark)}</div>`
-          : '';
-
-
-        el.innerHTML = `
-          ${stickerHtml}
-          ${card.image ? `<img class="card-img" src="${card.image}" alt="${escapeHtml(card.word)}" title="點擊放大檢視">` : ''}
-          <div class="card-body">
-            <div class="card-badges">
-              <span class="card-category">${escapeHtml(card.category || '未分類')}</span>
-              ${card.isAbbr ? `<span class="card-abbr-badge">縮略語</span>` : ''}
-              ${card.isVar ? `<span class="card-var-badge">變體</span>` : ''}
-              ${card.isIdiom ? `<span class="card-idiom-badge">慣用語</span>` : ''}
-              ${tagsHtml}
-            </div>
-            <div class="card-main-row">
-              <span class="card-word">${escapeHtml(card.word)}</span>
-              <span class="card-meaning">${escapeHtml(card.meaning)}</span>
-            </div>
-            ${card.origin ? `<div class="card-origin">原詞：${escapeHtml(card.origin)}</div>` : ''}
-            ${noteHtml}
-            ${remarkHtml}
-
-          </div>
-          <div class="card-footer admin-only">
-            <button class="btn-outline btn-edit" data-id="${card.id}">編輯</button>
-            <button class="btn-danger btn-del" data-id="${card.id}">刪除</button>
-          </div>
-        `;
-        const cardImg = el.querySelector('.card-img');
-        if (cardImg) {
-          cardImg.addEventListener('click', () => openLightbox(card.image, card.word));
-        }
-        el.querySelectorAll('.card-tag-badge').forEach(b => {
-          b.addEventListener('click', () => {
-            document.getElementById('searchInput').value = `#${b.dataset.tag}`;
-            renderCards();
-          });
-        });
-        el.querySelector('.btn-edit').addEventListener('click', () => openCardModal(card.id));
-        el.querySelector('.btn-del').addEventListener('click', () => deleteCard(card.id));
-        grid.appendChild(el);
+        grid.appendChild(buildCardElement(card, true));
       });
     }
+
+    // === 隨機抽卡彈跳視窗 ===
+    function drawRandomCard() {
+      const pool = getFilteredCards();
+      const targetPool = pool.length > 0 ? pool : state.cards;
+      if (targetPool.length === 0) {
+        alert('目前還沒有可以抽的單字卡喔！');
+        return;
+      }
+      const picked = targetPool[Math.floor(Math.random() * targetPool.length)];
+      const container = document.getElementById('randomCardContainer');
+      container.innerHTML = '';
+      container.appendChild(buildCardElement(picked, false));
+      randomModal.classList.add('open');
+    }
+
+    document.getElementById('btnRandomCard').addEventListener('click', drawRandomCard);
+    document.getElementById('btnDrawAgain').addEventListener('click', drawRandomCard);
+    document.getElementById('btnCloseRandom').addEventListener('click', () => randomModal.classList.remove('open'));
+    randomModal.addEventListener('click', (e) => {
+      if (e.target === randomModal) randomModal.classList.remove('open');
+    });
 
     applyThemeAndTitle();
     renderCategoryOptions();
@@ -1310,6 +1373,7 @@ const stickerHtml = player ? `<img class="player-sticker-img" src="${player.img}
     document.getElementById('searchInput').addEventListener('input', renderCards);
     document.getElementById('filterCategory').addEventListener('change', renderCards);
     document.getElementById('filterTag').addEventListener('change', renderCards);
+    document.getElementById('sortOrder').addEventListener('change', renderCards);
 
     function openCardModal(id = null) {
       if (!isAdmin) return;
@@ -1431,7 +1495,6 @@ const stickerHtml = player ? `<img class="player-sticker-img" src="${player.img}
         category: document.getElementById('categoryInput').value,
         note: document.getElementById('noteInput').value.trim(),
         remark: document.getElementById('remarkInput').value.trim(),
-
         image: finalImage
       };
       if (id) {
