@@ -10,7 +10,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
 
-    /* === 匯入自訂韓文字體（路徑：字體/） === */
+    /* === 匯入自訂字體（路徑：字體/） === */
     @font-face {
       font-family: "TmoneyBold";
       src: url("字體/TmoneyBold.ttf") format("truetype");
@@ -23,11 +23,6 @@
       font-display: swap;
     }
 
-    @font-face {
-      font-family: "Ongleip";
-      src: url("字體/Ongleip.ttf") format("truetype");
-      font-display: swap;
-    }
     @font-face {
       font-family: "GriunMongtori";
       src: url("字體/Griun_Mongtori.ttf") format("truetype");
@@ -52,13 +47,11 @@
       font-display: swap;
     }
 
-
     :root {
       --bg-gradient: linear-gradient(135deg, #e8edf2 0%, #c9d6df 100%);
       --surface: rgba(255, 255, 255, 0.88);
       --primary: #6b818c;
       --primary-hover: #536670;
-      --accent: #a6b1e1;
       --abbr-bg: rgba(163, 123, 127, 0.16);
       --abbr-text: #8c5a5e;
       --var-bg: rgba(111, 130, 106, 0.16);
@@ -78,7 +71,6 @@
       --surface: rgba(255, 252, 252, 0.9);
       --primary: #a37b7f;
       --primary-hover: #896367;
-      --accent: #d4b2b6;
       --abbr-bg: rgba(107, 129, 140, 0.16);
       --abbr-text: #4e636e;
       --var-bg: rgba(156, 130, 101, 0.18);
@@ -97,7 +89,6 @@
       --surface: rgba(252, 254, 251, 0.9);
       --primary: #6f826a;
       --primary-hover: #576853;
-      --accent: #a8b8a2;
       --abbr-bg: rgba(156, 130, 101, 0.18);
       --abbr-text: #735c42;
       --var-bg: rgba(107, 129, 140, 0.16);
@@ -116,7 +107,6 @@
       --surface: rgba(255, 253, 250, 0.9);
       --primary: #9c8265;
       --primary-hover: #80694f;
-      --accent: #cbb8a0;
       --abbr-bg: rgba(111, 130, 106, 0.16);
       --abbr-text: #4e6149;
       --var-bg: rgba(163, 123, 127, 0.16);
@@ -134,7 +124,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-            font-family: "Gowun Dodum", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "Gowun Dodum", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
     body {
@@ -196,11 +186,11 @@
 
     @media (min-width: 601px) {
       .cover-banner img {
-        object-position: center 40%; /* 只會調整電腦版，數字越大顯示越下面 */
+        object-position: center 40%;
       }
     }
 
-            @media (max-width: 600px) {
+    @media (max-width: 600px) {
       .cover-banner {
         height: 180px;
         width: calc(100% + 24px);
@@ -211,7 +201,6 @@
         border-top: none;
       }
     }
-
 
     header {
       display: flex;
@@ -315,7 +304,7 @@
       padding: 12px;
       border-radius: 14px;
       box-shadow: var(--card-shadow);
-      margin-bottom: 60px; /* 保留搜尋框底下的間距 */
+      margin-bottom: 60px;
     }
 
     .toolbar input[type="text"] {
@@ -346,7 +335,6 @@
       white-space: nowrap;
     }
 
-    /* 卡片與卡片之間的間距已縮小 */
     .card-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -380,33 +368,13 @@
     }
 
     /* === T1選手專屬粗邊框 + 柔和莫蘭迪底色 === */
-    /* Doran：栗子棕邊框 + 淺蜜桃奶茶米底色 */
-    .card[data-player="doran"] {
-      border: 3px solid #8A5A3B;
-      background: #FBE6D6;
-    }
-    /* Oner：焦糖芥末棕邊框 + 奶油暖黃底色 */
-    .card[data-player="oner"] {
-      border: 3px solid #B07D2B;
-      background: #FEF0C3;
-    }
-    /* Faker：深冷霧灰邊框 + 淺霧白灰底色 */
-    .card[data-player="faker"] {
-      border: 3px solid #6E7073;
-      background: #EFEFF1;
-    }
-    /* Peyz：霧面灰藍邊框 + 寶寶淺藍底色 */
-    .card[data-player="peyz"] {
-      border: 3px solid #5E7899;
-      background: #E3ECF6;
-    }
-    /* Keria：溫柔可可棕邊框 + 淡粉奶霜白底色 */
-    .card[data-player="keria"] {
-      border: 3px solid #7A5442;
-      background: #FCEEE9;
-    }
+    .card[data-player="doran"] { border: 3px solid #8A5A3B; background: #FBE6D6; }
+    .card[data-player="oner"]  { border: 3px solid #B07D2B; background: #FEF0C3; }
+    .card[data-player="faker"] { border: 3px solid #6E7073; background: #EFEFF1; }
+    .card[data-player="peyz"]  { border: 3px solid #5E7899; background: #E3ECF6; }
+    .card[data-player="keria"] { border: 3px solid #7A5442; background: #FCEEE9; }
 
-       .card-img {
+    .card-img {
       width: 100%;
       aspect-ratio: 2 / 1;
       object-fit: cover;
@@ -415,7 +383,6 @@
       cursor: zoom-in;
       transition: opacity 0.2s;
     }
-
     .card-img:hover { opacity: 0.92; }
 
     .card-body {
@@ -460,9 +427,6 @@
       line-height: 1.3;
     }
 
-    .card-word { font-size: 1.24rem; font-weight: 800; color: var(--text-main); line-height: 1.25; }
-    .card-meaning { font-size: 0.94rem; font-weight: 600; color: var(--text-main); opacity: 0.88; line-height: 1.3; }
-    .card-origin { font-size: 0.8rem; color: var(--text-muted);}
     .card-remark {
       font-size: 0.78rem;
       color: var(--text-muted);
@@ -475,15 +439,14 @@
       border-radius: 0 6px 6px 0;
     }
 
-       /* === 選手專屬備註區左邊線配色 === */
+    /* === 選手專屬備註區左邊線配色 === */
     .card[data-player="doran"] .card-remark { border-left-color: rgba(138, 90, 59, 0.4); }
     .card[data-player="oner"] .card-remark  { border-left-color: rgba(176, 125, 43, 0.4); }
     .card[data-player="faker"] .card-remark { border-left-color: rgba(110, 112, 115, 0.4); }
     .card[data-player="peyz"] .card-remark  { border-left-color: rgba(94, 120, 153, 0.4); }
     .card[data-player="keria"] .card-remark { border-left-color: rgba(122, 84, 66, 0.4); }
 
-
-    /* === 擬真 Bubble 對話氣泡區（照片圓形頭貼 + 多行自適應寬度氣泡） === */
+    /* === 擬真 Bubble 對話氣泡區 === */
     .card-note-row {
       display: flex;
       align-items: flex-start;
@@ -504,7 +467,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 3px;
+      gap: 5px;
       flex: 1;
       min-width: 0;
     }
@@ -515,14 +478,15 @@
       font-size: 0.82rem;
       color: #2b2f36;
       background: #ffffff;
-      padding: 7px 13px;
+      padding: 6px 13px;
       border-radius: 16px;
-      line-height: 1.42;
+      line-height: 1.38;
       word-break: break-word;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
       border: 1px solid rgba(0, 0, 0, 0.05);
+      -webkit-text-stroke: 0.35px #2b2f36;
     }
-    
+
     /* === 暱稱與日期列 === */
     .note-header {
       display: flex;
@@ -540,9 +504,8 @@
     .note-date {
       font-size: 0.68rem;
       font-weight: 500;
-      color: rgba(85, 95, 105, 0.55); /* 預設淡灰 */
+      color: rgba(85, 95, 105, 0.55);
     }
-    /* 五位選手專屬同色系淡灰日期 */
     .card[data-player="doran"] .note-date { color: rgba(138, 90, 59, 0.55); }
     .card[data-player="oner"] .note-date  { color: rgba(176, 125, 43, 0.6); }
     .card[data-player="faker"] .note-date { color: rgba(110, 112, 115, 0.58); }
@@ -568,7 +531,6 @@
     .card[data-player="faker"] .note-time { color: rgba(110, 112, 115, 0.58); }
     .card[data-player="peyz"] .note-time  { color: rgba(94, 120, 153, 0.58); }
     .card[data-player="keria"] .note-time { color: rgba(122, 84, 66, 0.55); }
-
 
     .card-footer {
       padding: 7px 12px;
@@ -644,7 +606,6 @@
       border: none;
       cursor: pointer;
     }
-    /* 歷史標籤限制最多顯示 2 行（超過自動隱藏，不掉到第 3 行） */
     .recent-tags {
       display: flex;
       flex-wrap: wrap;
@@ -669,7 +630,7 @@
 
     /* 圖片拖曳框選裁切預覽區 */
     .img-crop-wrap { margin-top: 8px; display: none; }
-        .crop-viewport {
+    .crop-viewport {
       position: relative;
       width: 100%;
       aspect-ratio: 2 / 1;
@@ -681,7 +642,6 @@
       touch-action: none;
       user-select: none;
     }
-
     .crop-viewport:active { cursor: grabbing; }
     .crop-viewport img {
       position: absolute;
@@ -776,7 +736,7 @@
       gap: 8px;
       overflow-x: auto;
       padding: 4px 2px 10px;
-      margin-top: -46px; /* 貼近搜尋工具列下方 */
+      margin-top: -46px;
       margin-bottom: 18px;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
@@ -815,7 +775,7 @@
       z-index: 20;
     }
 
-    /* === 五位選手專屬莫蘭迪代表色（篩選膠囊 + 卡片內標籤同步套用） === */
+    /* === 五位選手專屬莫蘭迪代表色 === */
     .tag-pill[data-player-tag="doran"],
     .card-tag-badge[data-player-tag="doran"] { background: #F9EBD2; color: #9A6B26; border-color: rgba(154, 107, 38, 0.25); }
     .tag-pill[data-player-tag="oner"],
@@ -864,12 +824,9 @@
       visibility: visible;
       transform: translateY(0);
     }
-    .btn-back-to-top:hover {
-      background: #fff;
-    }
-    .btn-back-to-top:active {
-      transform: scale(0.92);
-    }
+    .btn-back-to-top:hover { background: #fff; }
+    .btn-back-to-top:active { transform: scale(0.92); }
+
     /* === 搜尋框：一鍵清除 × 按鈕 === */
     .search-wrap {
       position: relative;
@@ -901,20 +858,20 @@
     .btn-clear-search.show { display: flex; }
     .btn-clear-search:hover { background: rgba(107, 129, 140, 0.28); color: var(--text-main); }
 
-     /* === 初聲索引列（ㄱ ㄴ ㄷ ... ㅎ） === */
- .chosung-bar {
-   display: flex;
-   align-items: center;
-   gap: 5px;
-   width: 100%;
-   overflow-x: auto;
-   padding: 6px 2px 0;
-   margin-top: 2px;
-   margin-bottom: 0;
-   border-top: 1px solid var(--border);
-   -webkit-overflow-scrolling: touch;
-   scrollbar-width: none;
- }
+    /* === 初聲索引列（ㄱ ㄴ ㄷ ... ㅎ） === */
+    .chosung-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+      overflow-x: auto;
+      padding: 6px 2px 0;
+      margin-top: 2px;
+      margin-bottom: 0;
+      border-top: 1px solid var(--border);
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
     .chosung-bar::-webkit-scrollbar { display: none; }
 
     .chosung-btn {
@@ -937,40 +894,18 @@
       color: #fff;
       border-color: var(--primary);
     }
+
     /* === 各板塊專屬字體分工 === */
-    /* 1. 單字卡標題：Tmoney 粗體 */
-    .card-word {
-      font-family: "TmoneyBold", "Noto Sans TC", sans-serif;
-    }
-
-    /* 2. 原詞：Tmoney 細體 */
-    .card-origin {
-      font-family: "TmoneyRegular", "Noto Sans TC", sans-serif;
-    }
-
-    /* 3. 語意：維持中文字體 Noto Sans TC（含英文也統一套用） */
-    .card-meaning {
-      font-family: "Noto Sans TC", sans-serif;
-    }
-
-        /* 4. 訊息暱稱與內文：Griun_Mongtori */
+    .card-word { font-family: "TmoneyBold", "Noto Sans TC", sans-serif; }
+    .card-origin { font-family: "TmoneyRegular", "Noto Sans TC", sans-serif; }
+    .card-meaning { font-family: "Noto Sans TC", sans-serif; }
     .note-nickname,
-    .note-bubble {
-      font-family: "GriunMongtori", "Noto Sans TC", sans-serif;
-    }
-
-    /* 5. 備註（中英文統一套用） */
-    .card-remark {
-      font-family: "Iansui", "Noto Sans TC", sans-serif;
-    }
-
-    /* 6. 訊息日期與時間：維持原本的 Gowun Dodum */
+    .note-bubble { font-family: "GriunMongtori", "Noto Sans TC", sans-serif; }
+    .card-remark { font-family: "Iansui", "Noto Sans TC", sans-serif; }
     .note-date,
-    .note-time {
-      font-family: "Gowun Dodum", "Noto Sans TC", sans-serif;
-    }
+    .note-time { font-family: "Gowun Dodum", "Noto Sans TC", sans-serif; }
 
-    /* === 標題列與右側立體會員卡按鈕 === */
+    /* === 標題列與右側可愛卡套小卡按鈕 === */
     .header-top-row {
       display: flex;
       justify-content: space-between;
@@ -979,7 +914,6 @@
       gap: 12px;
     }
 
-       /* === 可愛卡套小卡按鈕（去白邊＋頂部小吊飾孔） === */
     .t1-card-btn {
       position: relative;
       width: 56px;
@@ -994,10 +928,9 @@
       box-shadow:
         0 4px 10px rgba(51, 60, 68, 0.14),
         inset 0 0 0 1px rgba(107, 129, 140, 0.15);
-      transform: rotate(4deg); /* 微微俏皮歪一邊，不要 3D 透視 */
+      transform: rotate(4deg);
       transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
     }
-    /* 頂部可愛的小圓孔吊飾環 */
     .t1-card-btn::before {
       content: "";
       position: absolute;
@@ -1019,7 +952,7 @@
       object-fit: cover;
       border-radius: 8px;
       display: block;
-      transform: scale(1.18); /* 自動放大裁掉原本圖片周圍的白邊！ */
+      transform: scale(1.18);
     }
     .t1-card-btn:hover {
       transform: rotate(-2deg) translateY(-3px) scale(1.06);
@@ -1029,49 +962,28 @@
       transform: rotate(0deg) scale(0.94);
     }
 
-    /* 卡片表面淡淡的斜向反光 */
-    .t1-card-btn::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, transparent 45%, rgba(0, 0, 0, 0.15) 100%);
-      pointer-events: none;
-    }
-    .t1-card-btn:hover {
-      transform: perspective(400px) rotateY(-4deg) rotateX(2deg) translateY(-3px) scale(1.04);
-      box-shadow:
-        8px 14px 22px rgba(0, 0, 0, 0.32),
-        0 4px 8px rgba(0, 0, 0, 0.18);
-    }
-    .t1-card-btn:active {
-      transform: perspective(400px) rotateY(0deg) rotateX(0deg) scale(0.95);
-      box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.25);
-    }
-
-
-    /* === 選手名言語錄彈跳卡片（以韓文語錄本身為絕對正中央） === */
+    /* === 選手名言語錄彈跳卡片 === */
     .quote-card {
-      position: relative;
       background: linear-gradient(160deg, #1b1111 0%, #3a1212 60%, #5c1919 100%);
       color: #fff;
       border-radius: 18px;
-      padding: 20px 22px;
-      min-height: 195px;       /* 卡片高度 */
+      padding: 24px 22px 14px;
+      min-height: 190px;
       display: flex;
       flex-direction: column;
-      justify-content: center; /* 讓韓文語錄本身垂直置中 */
-      align-items: center;
+      justify-content: center;
       text-align: center;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
       border: 1.5px solid rgba(255, 255, 255, 0.16);
+      position: relative;
     }
     .quote-kr {
       font-family: "GriunOksooni", "Noto Sans TC", sans-serif;
-      font-size: 1.45rem;
+      font-size: 1.5rem;
       line-height: 1.45;
-      margin: 0;
+      margin-top: auto;
+      margin-bottom: 0px;
       word-break: keep-all;
-      position: relative;
     }
     .quote-zh {
       font-family: "ChenYu", "Noto Sans TC", sans-serif;
@@ -1080,25 +992,17 @@
       color: rgba(255, 255, 255, 0.9);
       font-weight: 700;
       -webkit-text-stroke: 0.4px rgba(255, 255, 255, 0.9);
-      /* 讓中文緊貼韓文下方，不把韓文往上推 */
-      position: absolute;
-      top: calc(50% + 20px);   /* 想更貼近韓文就調小，想遠一點就調大 */
-      left: 22px;
-      right: 22px;
+      margin-bottom: auto;
     }
     .quote-author {
       font-family: "TmoneyRegular", "Noto Sans TC", sans-serif;
       font-size: 0.88rem;
       color: #f2bebe;
       font-weight: 600;
-      /* 人名單獨釘在最底部 */
-      position: absolute;
-      bottom: 14px;            /* 離底部的距離 */
-      left: 22px;
-      right: 22px;
+      margin-top: 16px;
     }
 
-/* === 手機版專屬放大 === */
+    /* === 手機版專屬放大 === */
     @media (max-width: 600px) {
       .card-body { padding: 14px 16px; gap: 8px; }
       .card-category,
@@ -1115,7 +1019,6 @@
       .note-avatar-img { width: 45px; height: 45px; }
       .note-nickname { font-size: 1rem; }
       .note-date { font-size: 0.65rem; }
-      .note-bubble { font-size: 1.2rem; padding: 6px 14px; line-height: 1.35; }
       .note-time { font-size: 0.55rem; }
     }
 
@@ -1168,7 +1071,7 @@
     </header>
 
     <div class="toolbar">
-            <div class="search-wrap">
+      <div class="search-wrap">
         <input type="text" id="searchInput" placeholder="搜尋流行語、原詞、詞意、例句或 #標籤...">
         <button type="button" class="btn-clear-search" id="btnClearSearch" aria-label="清除搜尋">&times;</button>
       </div>
@@ -1180,20 +1083,19 @@
         <option value="idiom">僅顯示慣用語</option>
         <option value="normal">一般詞彙</option>
       </select>
-            <select id="sortOrder" title="排序方式">
+      <select id="sortOrder" title="排序方式">
         <option value="newest">最新新增</option>
         <option value="oldest">最舊新增</option>
         <option value="bubble_newest">訊息時間（最新）</option>
         <option value="bubble_oldest">訊息時間（最舊）</option>
         <option value="korean">韓文字母順序</option>
       </select>
-   <button type="button" class="btn-outline btn-random" id="btnRandomCard">🎲 隨機抽卡</button>
-   <div class="chosung-bar" id="chosungBar"></div>
- </div>
- <div class="tag-filter-bar" id="tagFilterBar"></div>
+      <button type="button" class="btn-outline btn-random" id="btnRandomCard">🎲 隨機抽卡</button>
+      <div class="chosung-bar" id="chosungBar"></div>
+    </div>
+    <div class="tag-filter-bar" id="tagFilterBar"></div>
     <div class="card-grid" id="cardGrid"></div>
   </div>
-
 
   <!-- 新增 / 編輯單字卡 Modal -->
   <div class="modal-overlay" id="cardModal">
@@ -1300,7 +1202,7 @@
     </div>
   </div>
 
-   <!-- LCK 選手名言語錄彈跳視窗 -->
+  <!-- LCK 選手名言語錄彈跳視窗 -->
   <div class="modal-overlay" id="quoteModal">
     <div class="random-modal-box">
       <div class="quote-card">
@@ -1335,7 +1237,6 @@
     </div>
   </div>
 
-
   <!-- 隨機抽卡彈跳視窗 -->
   <div class="modal-overlay" id="randomModal">
     <div class="random-modal-box">
@@ -1356,7 +1257,7 @@
   <script>
     const ADMIN_EMAIL = "qwesammy8@gmail.com";
 
-     // === 未標註選手時的隨機頭貼總數（之後增加新圖片，直接改這個數字就好！） ===
+    // === 未標註選手時的隨機頭貼總數 ===
     const RANDOM_AVATAR_COUNT = 30;
 
     const firebaseConfig = {
@@ -1370,7 +1271,7 @@
       measurementId: "G-MG8551F3CX"
     };
 
-     // === T1 選手標籤識別設定（含 Bubble 暱稱） ===
+    // === T1 選手標籤識別設定（含 Bubble 暱稱） ===
     const PLAYER_THEMES = [
       { key: 'doran', img: 'DORAN.jpg', label: 'Doran', nickname: '란이',   match: ['doran', '도란'] },
       { key: 'oner',  img: 'ONER.jpg',  label: 'Oner',  nickname: '쭌이',   match: ['oner', '오너'] },
@@ -1378,8 +1279,6 @@
       { key: 'peyz',  img: 'PEYZ.jpg',  label: 'Peyz',  nickname: '솬이',   match: ['peyz', '페이즈'] },
       { key: 'keria', img: 'KERIA.jpg', label: 'Keria', nickname: '민석이', match: ['keria', '케리아'] }
     ];
-
-
 
     function detectPlayerFromTags(tags) {
       if (!Array.isArray(tags) || tags.length === 0) return null;
@@ -1392,7 +1291,6 @@
       return null;
     }
 
-        // 預先將 1 ~ RANDOM_AVATAR_COUNT 洗牌成一個不重複的隊列
     const shuffledAvatarPool = Array.from({ length: RANDOM_AVATAR_COUNT }, (_, i) => i + 1)
       .sort(() => Math.random() - 0.5);
     const assignedAvatarMap = new Map();
@@ -1404,18 +1302,15 @@
       if (assignedAvatarMap.has(key)) {
         num = assignedAvatarMap.get(key);
       } else {
-        // 依序從洗好牌的清單取下一張（前 30 張保證不重複）
         num = shuffledAvatarPool[avatarPickIndex % shuffledAvatarPool.length];
         avatarPickIndex++;
         assignedAvatarMap.set(key, num);
       }
-      // 補零成兩位數（例：1 -> 01、9 -> 09）並加上資料夾路徑與 .jpg
       const paddedNum = String(num).padStart(2, '0');
       return `random/Random${paddedNum}.jpg`;
     }
 
-
-        const defaultState = {
+    const defaultState = {
       title: '競男翻譯機LOADING...',
       theme: 'blue',
       coverImage: '',
@@ -1427,20 +1322,16 @@
       ]
     };
 
-
     let state = JSON.parse(JSON.stringify(defaultState));
     let currentCardTags = [];
     let activeTagFilter = 'all';
     let activeChosung = 'all';
     const CHOSUNG_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
     const CHOSUNG_BUTTONS = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
-
-    // 把雙子音併入基本子音查詢（例如 ㄲ -> ㄱ、ㅆ -> ㅅ）
     const DOUBLE_TO_BASE = { 'ㄲ': 'ㄱ', 'ㄸ': 'ㄷ', 'ㅃ': 'ㅂ', 'ㅆ': 'ㅅ', 'ㅉ': 'ㅈ' };
 
     function getFirstChosung(word) {
       if (!word) return '';
-      // 忽略開頭的 -、~、空白、括號等符號，找到第一個韓文字（音節或單獨字母）
       const match = String(word).match(/[가-힣ㄱ-ㅎ]/);
       if (!match) return '';
       const ch = match[0];
@@ -1743,7 +1634,7 @@
       return canvas.toDataURL('image/jpeg', 0.88);
     }
 
-    // 建立單張卡片 DOM（供列表與隨機抽卡彈跳視窗共用）
+    // 建立單張卡片 DOM
     function buildCardElement(card, showActions = true) {
       const el = document.createElement('div');
       el.className = 'card';
@@ -1755,14 +1646,12 @@
 
       const avatarSrc = player ? player.img : getRandomAvatarForCard(card.id);
       const avatarAlt = player ? player.label : '頭貼';
-            const tagsHtml = cardTags.map(t => {
+      const tagsHtml = cardTags.map(t => {
         const pKey = getPlayerTagKey(t);
         const pAttr = pKey ? ` data-player-tag="${pKey}"` : '';
         return `<span class="card-tag-badge" data-tag="${escapeHtml(t)}"${pAttr}>#${escapeHtml(t)}</span>`;
       }).join('');
 
-
-           // 依換行符號拆分成多顆自適應寬度對話氣泡（含暱稱、日期、右下角時間）
       let noteHtml = '';
       if (card.note) {
         const lines = card.note.split('\n').map(l => l.trim()).filter(l => l.length > 0);
@@ -1799,7 +1688,6 @@
         }
       }
 
-
       const remarkHtml = card.remark
         ? `<div class="card-remark">${escapeHtml(card.remark)}</div>`
         : '';
@@ -1821,7 +1709,7 @@
             ${card.isIdiom ? `<span class="card-idiom-badge">慣用語</span>` : ''}
             ${tagsHtml}
           </div>
-            <div class="card-main-row">
+          <div class="card-main-row">
             <div class="card-main-left">
               <span class="card-word">${escapeHtml(card.word)}</span>
               <span class="card-meaning">${escapeHtml(card.meaning)}</span>
@@ -1877,9 +1765,10 @@
           (card.note && card.note.toLowerCase().includes(query)) ||
           (card.remark && card.remark.toLowerCase().includes(query)) ||
           cardTags.some(t => t.toLowerCase().includes(query));
-          return matchCat && matchTag && matchPillTag && matchChosung && matchQuery;
+        return matchCat && matchTag && matchPillTag && matchChosung && matchQuery;
       });
     }
+
     function getOrderedAllTags() {
       const foundMap = new Map();
       state.cards.forEach(card => {
@@ -1899,7 +1788,6 @@
       const result = [];
       const used = new Set();
 
-      // 1. 先套用已儲存的自訂順序
       baseOrder.forEach(tag => {
         const lower = String(tag).toLowerCase();
         if (used.has(lower)) return;
@@ -1909,7 +1797,6 @@
         }
       });
 
-      // 2. 確保前五位預設選手一定都在（依 Doran, Oner, Faker, Peyz, Keria 順序）
       DEFAULT_TAG_ORDER.forEach(d => {
         const lower = d.toLowerCase();
         if (!used.has(lower)) {
@@ -1918,7 +1805,6 @@
         }
       });
 
-      // 3. 接上其他單字卡出現過的新標籤
       foundMap.forEach((orig, lower) => {
         if (!used.has(lower)) {
           result.push(orig);
@@ -1942,7 +1828,6 @@
       const tags = getOrderedAllTags();
       bar.innerHTML = '';
 
-      // 固定第一顆：全部
       const allBtn = document.createElement('button');
       allBtn.type = 'button';
       allBtn.className = 'tag-pill' + (activeTagFilter === 'all' ? ' active' : '');
@@ -1954,7 +1839,6 @@
       });
       bar.appendChild(allBtn);
 
-      // 各個 #標籤 膠囊（支援長按 0.4 秒拖移排序）
       tags.forEach(tag => {
         const pill = document.createElement('button');
         pill.type = 'button';
@@ -1998,7 +1882,6 @@
             ghost.style.left = `${clientX - offsetX}px`;
             ghost.style.top = `${clientY - offsetY}px`;
           }
-          // 直接用座標判斷游標/手指滑過哪顆膠囊（手機跟電腦都適用，不會被鎖住）
           const pills = [...bar.querySelectorAll('.tag-pill[data-tag]')];
           for (const target of pills) {
             if (target === pill) continue;
@@ -2041,7 +1924,6 @@
 
         const onDocMove = (e) => {
           if (!isDragging) {
-            // 如果還沒長按滿 0.35 秒就滑動超過 8px，代表使用者只是想橫向捲動標籤列，取消拖移
             if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
               clearTimeout(pressTimer);
               pressTimer = null;
@@ -2097,19 +1979,14 @@
       });
     }
 
-     // 解析單字卡裡的「日期」+「訊息時間」（支援 Dec21,12 / 261221 / 2026-12-21 等格式）
     function getBubbleTimestamp(card) {
       const dateStr = String(card.bubbleDate || '').trim();
       const timeStr = String(card.bubbleTime || '').trim();
       if (!dateStr && !timeStr) return null;
 
       let year = 0, month = 1, day = 1;
-
-      // 1. 支援 Dec21,12 / Dec 21, 26 這類英文月份格式
       const engMatch = dateStr.match(/^([A-Za-z]{3,})\s*(\d{1,2})\s*,\s*(\d{2,4})$/);
-      // 2. 支援 6 碼數字格式（如 261221）
       const sixMatch = dateStr.match(/^(\d{2})(\d{2})(\d{2})$/);
-      // 3. 支援 YYYY-MM-DD 或 YYYY/MM/DD
       const isoMatch = dateStr.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
 
       const months = {
@@ -2159,7 +2036,7 @@
           const ta = getBubbleTimestamp(a);
           const tb = getBubbleTimestamp(b);
           if (ta === null && tb === null) return 0;
-          if (ta === null) return 1;  // 沒填日期的排最後
+          if (ta === null) return 1;
           if (tb === null) return -1;
           return sortOrder === 'bubble_newest' ? tb - ta : ta - tb;
         });
@@ -2200,7 +2077,7 @@
 
     applyThemeAndTitle();
     renderCategoryOptions();
-    renderChosungBar(); //
+    renderChosungBar();
     renderCards();
 
     try {
@@ -2238,24 +2115,23 @@
         }
       });
 
-           dataRef.on('value', (snapshot) => {
+      dataRef.on('value', (snapshot) => {
         const val = snapshot.val();
         if (val) {
           state.title = val.title || defaultState.title;
           state.theme = val.theme || defaultState.theme;
           state.coverImage = val.coverImage || '';
           state.recentTags = Array.isArray(val.recentTags) ? val.recentTags : [];
-          state.tagOrder = Array.isArray(val.tagOrder) ? val.tagOrder : []; //
+          state.tagOrder = Array.isArray(val.tagOrder) ? val.tagOrder : [];
           state.categories = Array.isArray(val.categories) ? val.categories : defaultState.categories;
           state.cards = Array.isArray(val.cards) ? val.cards : (val.cards ? Object.values(val.cards) : []);
           state.quotes = Array.isArray(val.quotes) ? val.quotes : (val.quotes ? Object.values(val.quotes) : defaultState.quotes);
         }
         applyThemeAndTitle();
         renderCategoryOptions();
-        renderTagFilterBar(); //
+        renderTagFilterBar();
         renderCards();
         setSyncStatus('online', isAdmin ? '管理員模式（已同步）' : '瀏覽模式（已同步）');
-
       }, (error) => {
         console.error(error);
         setSyncStatus('error', '連線失敗，請檢查資料庫規則');
@@ -2315,7 +2191,7 @@
       });
     });
 
-        const searchInputEl = document.getElementById('searchInput');
+    const searchInputEl = document.getElementById('searchInput');
     const btnClearSearch = document.getElementById('btnClearSearch');
     searchInputEl.addEventListener('input', () => {
       btnClearSearch.classList.toggle('show', searchInputEl.value.length > 0);
@@ -2361,7 +2237,6 @@
         document.getElementById('bubbleDateInput').value = card.bubbleDate || '';
         document.getElementById('bubbleTimeInput').value = card.bubbleTime || '';
 
-
         if (card.image) {
           const isLocal = card.image.startsWith('data:');
           if (!isLocal && card.image.startsWith('http')) {
@@ -2395,14 +2270,12 @@
         cb.checked = !cb.checked;
       }
     });
-
     document.getElementById('varCheckboxWrap').addEventListener('click', (e) => {
       if (e.target.id !== 'isVarInput' && e.target.tagName !== 'LABEL') {
         const cb = document.getElementById('isVarInput');
         cb.checked = !cb.checked;
       }
     });
-
     document.getElementById('idiomCheckboxWrap').addEventListener('click', (e) => {
       if (e.target.id !== 'isIdiomInput' && e.target.tagName !== 'LABEL') {
         const cb = document.getElementById('isIdiomInput');
@@ -2551,7 +2424,7 @@
       pushState();
     });
 
-    // === LCK 選手名言 / 激勵語錄小卡（Firebase 雲端管理版） ===
+    // === LCK 選手名言 / 激勵語錄小卡 ===
     const quoteModal = document.getElementById('quoteModal');
     const quoteManagerModal = document.getElementById('quoteManagerModal');
     let lastQuoteIdx = -1;
