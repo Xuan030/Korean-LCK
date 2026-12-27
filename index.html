@@ -835,14 +835,15 @@
       measurementId: "G-MG8551F3CX"
     };
 
-    // === T1 選手標籤識別設定（對應大寫 .PNG 檔名） ===
+        // === T1 選手標籤識別設定 ===
     const PLAYER_THEMES = [
-      { key: 'doran', img: 'DORAN.PNG', label: 'Doran', match: ['doran', '도란'] },
-      { key: 'oner',  img: 'ONER.PNG',  label: 'Oner',  match: ['oner', '오너'] },
-      { key: 'faker', img: 'FAKER.PNG', label: 'Faker', match: ['faker', '페이커'] },
-      { key: 'peyz',  img: 'PEYZ.PNG',  label: 'Peyz',  match: ['peyz', '페이즈'] },
-      { key: 'keria', img: 'KERIA.PNG', label: 'Keria', match: ['keria', '케리아'] }
+      { key: 'doran', img: 'DORAN.jpg', label: 'Doran', match: ['doran', '도란'] },
+      { key: 'oner',  img: 'ONER.jpg',  label: 'Oner',  match: ['oner', '오너'] },
+      { key: 'faker', img: 'FAKER.jpg', label: 'Faker', match: ['faker', '페이커'] },
+      { key: 'peyz',  img: 'PEYZ.jpg',  label: 'Peyz',  match: ['peyz', '페이즈'] },
+      { key: 'keria', img: 'KERIA.jpg', label: 'Keria', match: ['keria', '케리아'] }
     ];
+
 
     function detectPlayerFromTags(tags) {
       if (!Array.isArray(tags) || tags.length === 0) return null;
