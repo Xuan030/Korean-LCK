@@ -335,7 +335,7 @@
       box-shadow: 0 10px 24px rgba(51, 60, 68, 0.12);
     }
 
-    /* === T1選手專屬粗邊框 + 柔和莫蘭迪底色（取自參考圖） === */
+    /* === T1選手專屬粗邊框 + 柔和莫蘭迪底色 === */
     /* Doran：栗子棕邊框 + 淺蜜桃奶茶米底色 */
     .card[data-player="doran"] {
       border: 3px solid #8A5A3B;
@@ -431,7 +431,7 @@
       border-radius: 0 6px 6px 0;
     }
 
-       /* === 選手專屬備註區左邊線配色（柔和半透明版） === */
+       /* === 選手專屬備註區左邊線配色 === */
     .card[data-player="doran"] .card-remark { border-left-color: rgba(138, 90, 59, 0.4); }
     .card[data-player="oner"] .card-remark  { border-left-color: rgba(176, 125, 43, 0.4); }
     .card[data-player="faker"] .card-remark { border-left-color: rgba(110, 112, 115, 0.4); }
@@ -859,10 +859,12 @@
         <option value="idiom">僅顯示慣用語</option>
         <option value="normal">一般詞彙</option>
       </select>
-      <select id="sortOrder" title="排序方式">
-        <option value="newest">最新排序</option>
-        <option value="oldest">最舊排序</option>
-        <option value="korean">韓文字母 (가나다)</option>
+            <select id="sortOrder" title="排序方式">
+        <option value="newest">最新新增</option>
+        <option value="oldest">最舊新增</option>
+        <option value="bubble_newest">訊息時間（最新）</option>
+        <option value="bubble_oldest">訊息時間（最舊）</option>
+        <option value="korean">韓文字母順序</option>
       </select>
       <button type="button" class="btn-outline btn-random" id="btnRandomCard">🎲 隨機抽卡</button>
     </div>
@@ -923,7 +925,7 @@
           <div style="display:flex; gap:8px;">
             <div style="flex:1;">
               <label>日期</label>
-              <input type="text" id="bubbleDateInput" placeholder="例：200722">
+              <input type="text" id="bubbleDateInput" placeholder="例：000722">
             </div>
             <div style="flex:1;">
               <label>訊息時間</label>
@@ -1659,6 +1661,54 @@
       });
     }
 
+     // 解析單字卡裡的「日期」+「訊息時間」（支援 Dec21,12 / 261221 / 2026-12-21 等格式）
+    function getBubbleTimestamp(card) {
+      const dateStr = String(card.bubbleDate || '').trim();
+      const timeStr = String(card.bubbleTime || '').trim();
+      if (!dateStr && !timeStr) return null;
+
+      let year = 0, month = 1, day = 1;
+
+      // 1. 支援 Dec21,12 / Dec 21, 26 這類英文月份格式
+      const engMatch = dateStr.match(/^([A-Za-z]{3,})\s*(\d{1,2})\s*,\s*(\d{2,4})$/);
+      // 2. 支援 6 碼數字格式（如 261221）
+      const sixMatch = dateStr.match(/^(\d{2})(\d{2})(\d{2})$/);
+      // 3. 支援 YYYY-MM-DD 或 YYYY/MM/DD
+      const isoMatch = dateStr.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+
+      const months = {
+        jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
+        jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12
+      };
+
+      if (engMatch) {
+        const mKey = engMatch[1].toLowerCase().slice(0, 3);
+        month = months[mKey] || 1;
+        day = parseInt(engMatch[2], 10);
+        const y = parseInt(engMatch[3], 10);
+        year = y < 100 ? 2000 + y : y;
+      } else if (sixMatch) {
+        year = 2000 + parseInt(sixMatch[1], 10);
+        month = parseInt(sixMatch[2], 10);
+        day = parseInt(sixMatch[3], 10);
+      } else if (isoMatch) {
+        year = parseInt(isoMatch[1], 10);
+        month = parseInt(isoMatch[2], 10);
+        day = parseInt(isoMatch[3], 10);
+      } else {
+        return null;
+      }
+
+      let hour = 0, minute = 0;
+      const tMatch = timeStr.match(/^(\d{1,2}):(\d{1,2})$/);
+      if (tMatch) {
+        hour = parseInt(tMatch[1], 10);
+        minute = parseInt(tMatch[2], 10);
+      }
+
+      return new Date(year, month - 1, day, hour, minute).getTime();
+    }
+
     function renderCards() {
       const grid = document.getElementById('cardGrid');
       const sortOrder = document.getElementById('sortOrder').value;
@@ -1668,6 +1718,15 @@
         filtered = [...filtered].reverse();
       } else if (sortOrder === 'korean') {
         filtered = [...filtered].sort((a, b) => (a.word || '').localeCompare(b.word || '', 'ko'));
+      } else if (sortOrder === 'bubble_newest' || sortOrder === 'bubble_oldest') {
+        filtered = [...filtered].sort((a, b) => {
+          const ta = getBubbleTimestamp(a);
+          const tb = getBubbleTimestamp(b);
+          if (ta === null && tb === null) return 0;
+          if (ta === null) return 1;  // 沒填日期的排最後
+          if (tb === null) return -1;
+          return sortOrder === 'bubble_newest' ? tb - ta : ta - tb;
+        });
       }
 
       grid.innerHTML = '';
