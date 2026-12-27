@@ -475,7 +475,7 @@
       display: inline-block;
       width: fit-content;
       max-width: 100%;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #2b2f36;
       background: #ffffff;
       padding: 6px 13px;
@@ -484,7 +484,7 @@
       word-break: break-word;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
       border: 1px solid rgba(0, 0, 0, 0.05);
-      -webkit-text-stroke: 0.35px #2b2f36;
+      -webkit-text-stroke: 0.42px #2b2f36;
     }
 
     /* === 暱稱與日期列 === */
@@ -962,16 +962,17 @@
       transform: rotate(0deg) scale(0.94);
     }
 
-    /* === 選手名言語錄彈跳卡片 === */
+     /* === 選手名言語錄彈跳卡片 === */
     .quote-card {
       background: linear-gradient(160deg, #1b1111 0%, #3a1212 60%, #5c1919 100%);
       color: #fff;
       border-radius: 18px;
-      padding: 24px 22px 14px;
+      padding: 24px 22px 44px; /* 底部多留一點空間給作者，避免字數多時重疊 */
       min-height: 190px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: center; /* 韓文＋中文會在扣除底部留白後的區域正中央 */
+      gap: 6px;
       text-align: center;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
       border: 1.5px solid rgba(255, 255, 255, 0.16);
@@ -979,28 +980,29 @@
     }
     .quote-kr {
       font-family: "GriunOksooni", "Noto Sans TC", sans-serif;
-      font-size: 1.5rem;
+      font-size: 1.7rem;
       line-height: 1.45;
-      margin-top: auto;
-      margin-bottom: 0px;
       word-break: keep-all;
     }
     .quote-zh {
       font-family: "ChenYu", "Noto Sans TC", sans-serif;
       font-size: 1.1rem;
-      line-height: 1.45;
+      line-height: 1.55;
       color: rgba(255, 255, 255, 0.9);
       font-weight: 700;
       -webkit-text-stroke: 0.4px rgba(255, 255, 255, 0.9);
-      margin-bottom: auto;
     }
     .quote-author {
+      position: absolute; /* 固定釘在最下方，不干擾上面的置中 */
+      left: 0;
+      right: 0;
+      bottom: 14px;
       font-family: "TmoneyRegular", "Noto Sans TC", sans-serif;
       font-size: 0.88rem;
       color: #f2bebe;
       font-weight: 600;
-      margin-top: 16px;
     }
+
 
     /* === 手機版專屬放大 === */
     @media (max-width: 600px) {
