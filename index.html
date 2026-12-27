@@ -911,10 +911,11 @@
       .note-bubble { font-size: 0.95rem; padding: 8px 15px; }
       .note-time { font-size: 0.55rem; }
     }
+
+  </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-  </style>
 </head>
 <body>
   <div class="container">
@@ -1930,6 +1931,7 @@
 
     applyThemeAndTitle();
     renderCategoryOptions();
+    renderChosungBar(); //
     renderCards();
 
     try {
@@ -2062,7 +2064,6 @@
     function openCardModal(id = null) {
       if (!isAdmin) return;
       renderCategoryOptions();
-      renderChosungBar();
       document.getElementById('cardForm').reset();
       document.getElementById('editCardId').value = '';
       document.getElementById('isAbbrInput').checked = false;
