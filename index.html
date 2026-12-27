@@ -156,13 +156,18 @@
       }
     }
 
-        @media (max-width: 600px) {
-      .card-grid {
-        grid-template-columns: 1fr;
-        max-width: 100%;
-        padding: 4px 2px 0;
-        gap: 18px;
+            @media (max-width: 600px) {
+      .cover-banner {
+        height: 180px;
+        width: calc(100% + 24px);
+        margin: -16px -12px 14px -12px;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        border-top: none;
       }
+    }
+
 
       /* === 手機版專屬放大：標籤、分類、標題、原詞、詞意、備註、暱稱、氣泡、頭貼 === */
       .card-body { padding: 14px 16px; gap: 8px; }
@@ -172,15 +177,15 @@
       .card-idiom-badge { font-size: 0.82rem; padding: 3px 10px; }
       .card-tag-badge { font-size: 0.8rem; padding: 3px 8px; }
 
-      .card-word { font-size: 1.48rem; }
-      .card-meaning { font-size: 1.08rem; }
-      .card-origin { font-size: 0.92rem; }
-      .card-remark { font-size: 0.9rem; padding: 8px 11px; }
+      .card-word { font-size: 1.6rem; }
+      .card-meaning { font-size: 1.3rem; }
+      .card-origin { font-size: 1.15em; }
+      .card-remark { font-size: 1rem; padding: 8px 11px; }
 
-      .note-avatar-img { width: 44px; height: 44px; }
-      .note-nickname { font-size: 0.9rem; }
+      .note-avatar-img { width: 50px; height: 50px; }
+      .note-nickname { font-size: 1rem; }
       .note-date { font-size: 0.78rem; }
-      .note-bubble { font-size: 0.96rem; padding: 8px 15px; }
+      .note-bubble { font-size: 1.15rem; padding: 8px 15px; }
       .note-time { font-size: 0.76rem; }
     }
 
@@ -458,7 +463,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 2px;
+      gap: 3px;
       flex: 1;
       min-width: 0;
     }
