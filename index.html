@@ -704,6 +704,69 @@
     }
     .lightbox-close:hover { background: rgba(255, 255, 255, 0.32); }
 
+    /* === 搜尋框下方：可橫向滑動的 #標籤 膠囊列 === */
+    .tag-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      margin-top: -46px; /* 貼近搜尋工具列下方 */
+      margin-bottom: 18px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tag-filter-bar::-webkit-scrollbar { display: none; }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--text-main);
+      border: 1.5px solid rgba(107, 129, 140, 0.18);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
+    }
+    .tag-pill.active {
+      border-color: var(--text-main);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+      transform: translateY(-1px);
+    }
+    .tag-pill.dragging {
+      opacity: 0.88;
+      transform: scale(1.08);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+      z-index: 20;
+    }
+
+    /* === 五位選手專屬莫蘭迪代表色（篩選膠囊 + 卡片內標籤同步套用） === */
+    .tag-pill[data-player-tag="doran"],
+    .card-tag-badge[data-player-tag="doran"] { background: #F9EBD2; color: #9A6B26; border-color: rgba(154, 107, 38, 0.25); }
+    .tag-pill[data-player-tag="oner"],
+    .card-tag-badge[data-player-tag="oner"]  { background: #DCE8DC; color: #436647; border-color: rgba(67, 102, 71, 0.25); }
+    .tag-pill[data-player-tag="faker"],
+    .card-tag-badge[data-player-tag="faker"] { background: #F2DADA; color: #8F4242; border-color: rgba(143, 66, 66, 0.25); }
+    .tag-pill[data-player-tag="peyz"],
+    .card-tag-badge[data-player-tag="peyz"]  { background: #E6DFEE; color: #614B7A; border-color: rgba(97, 75, 122, 0.25); }
+    .tag-pill[data-player-tag="keria"],
+    .card-tag-badge[data-player-tag="keria"] { background: #F7E1E6; color: #944E60; border-color: rgba(148, 78, 96, 0.25); }
+
+    .tag-pill.active[data-player-tag="doran"] { border-color: #9A6B26; }
+    .tag-pill.active[data-player-tag="oner"]  { border-color: #436647; }
+    .tag-pill.active[data-player-tag="faker"] { border-color: #8F4242; }
+    .tag-pill.active[data-player-tag="peyz"]  { border-color: #614B7A; }
+    .tag-pill.active[data-player-tag="keria"] { border-color: #944E60; }
+
 /* === 手機版專屬放大 === */
     @media (max-width: 600px) {
       .card-body { padding: 14px 16px; gap: 8px; }
@@ -782,7 +845,7 @@
       </select>
       <button type="button" class="btn-outline btn-random" id="btnRandomCard">🎲 隨機抽卡</button>
     </div>
-
+    <div class="tag-filter-bar" id="tagFilterBar"></div>
     <div class="card-grid" id="cardGrid"></div>
   </div>
 
@@ -838,12 +901,12 @@
         <div class="form-group">
           <div style="display:flex; gap:8px;">
             <div style="flex:1;">
-              <label>Bubble 日期（選填）</label>
-              <input type="text" id="bubbleDateInput" placeholder="例：260722">
+              <label>日期</label>
+              <input type="text" id="bubbleDateInput" placeholder="例：200722">
             </div>
             <div style="flex:1;">
-              <label>訊息時間（選填）</label>
-              <input type="text" id="bubbleTimeInput" placeholder="例：14:07">
+              <label>訊息時間</label>
+              <input type="text" id="bubbleTimeInput" placeholder="例：05:07">
             </div>
           </div>
         </div>
@@ -964,6 +1027,25 @@
 
     let state = JSON.parse(JSON.stringify(defaultState));
     let currentCardTags = [];
+    let activeTagFilter = 'all';
+    const DEFAULT_TAG_ORDER = ['Doran', 'Oner', 'Faker', 'Peyz', 'Keria'];
+    let savedTagOrder = (() => {
+      try {
+        const local = JSON.parse(localStorage.getItem('tagFilterOrder') || 'null');
+        return Array.isArray(local) ? local : [];
+      } catch {
+        return [];
+      }
+    })();
+
+    function getPlayerTagKey(tag) {
+      const lower = String(tag || '').trim().toLowerCase();
+      for (const p of PLAYER_THEMES) {
+        if (p.match.some(m => lower === m || lower.includes(m))) return p.key;
+      }
+      return '';
+    }
+
     let currentImageData = '';
     let isCroppedLocal = false;
     let cropState = { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0, origX: 0, origY: 0, modified: false };
@@ -1215,7 +1297,12 @@
 
       const avatarSrc = player ? player.img : getRandomAvatarForCard(card.id);
       const avatarAlt = player ? player.label : '頭貼';
-      const tagsHtml = cardTags.map(t => `<span class="card-tag-badge" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</span>`).join('');
+            const tagsHtml = cardTags.map(t => {
+        const pKey = getPlayerTagKey(t);
+        const pAttr = pKey ? ` data-player-tag="${pKey}"` : '';
+        return `<span class="card-tag-badge" data-tag="${escapeHtml(t)}"${pAttr}>#${escapeHtml(t)}</span>`;
+      }).join('');
+
 
            // 依換行符號拆分成多顆自適應寬度對話氣泡（含暱稱、日期、右下角時間）
       let noteHtml = '';
@@ -1320,6 +1407,8 @@
           (filterTag === 'var' && isVar) ||
           (filterTag === 'idiom' && isIdiom) ||
           (filterTag === 'normal' && !isAbbr && !isVar && !isIdiom);
+        const matchPillTag = activeTagFilter === 'all' ||
+          cardTags.some(t => t.toLowerCase() === activeTagFilter.toLowerCase());
         const matchQuery = !query ||
           card.word.toLowerCase().includes(query) ||
           (card.origin && card.origin.toLowerCase().includes(query)) ||
@@ -1327,7 +1416,148 @@
           (card.note && card.note.toLowerCase().includes(query)) ||
           (card.remark && card.remark.toLowerCase().includes(query)) ||
           cardTags.some(t => t.toLowerCase().includes(query));
-        return matchCat && matchTag && matchQuery;
+          return matchCat && matchTag && matchPillTag && matchQuery;
+      });
+    }
+    function getOrderedAllTags() {
+      const foundMap = new Map();
+      state.cards.forEach(card => {
+        if (!Array.isArray(card.tags)) return;
+        card.tags.forEach(t => {
+          const clean = String(t || '').trim();
+          if (!clean) return;
+          const lower = clean.toLowerCase();
+          if (!foundMap.has(lower)) foundMap.set(lower, clean);
+        });
+      });
+
+      const baseOrder = Array.isArray(state.tagOrder) && state.tagOrder.length > 0
+        ? state.tagOrder
+        : savedTagOrder;
+
+      const result = [];
+      const used = new Set();
+
+      // 1. 先套用已儲存的自訂順序
+      baseOrder.forEach(tag => {
+        const lower = String(tag).toLowerCase();
+        if (used.has(lower)) return;
+        if (DEFAULT_TAG_ORDER.some(d => d.toLowerCase() === lower) || foundMap.has(lower)) {
+          result.push(foundMap.get(lower) || tag);
+          used.add(lower);
+        }
+      });
+
+      // 2. 確保前五位預設選手一定都在（依 Doran, Oner, Faker, Peyz, Keria 順序）
+      DEFAULT_TAG_ORDER.forEach(d => {
+        const lower = d.toLowerCase();
+        if (!used.has(lower)) {
+          result.push(foundMap.get(lower) || d);
+          used.add(lower);
+        }
+      });
+
+      // 3. 接上其他單字卡出現過的新標籤
+      foundMap.forEach((orig, lower) => {
+        if (!used.has(lower)) {
+          result.push(orig);
+          used.add(lower);
+        }
+      });
+
+      return result;
+    }
+
+    function saveTagOrder(newOrder) {
+      savedTagOrder = [...newOrder];
+      try { localStorage.setItem('tagFilterOrder', JSON.stringify(newOrder)); } catch {}
+      state.tagOrder = [...newOrder];
+      if (isAdmin) pushState();
+    }
+
+    function renderTagFilterBar() {
+      const bar = document.getElementById('tagFilterBar');
+      if (!bar) return;
+      const tags = getOrderedAllTags();
+      bar.innerHTML = '';
+
+      // 固定第一顆：全部
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'tag-pill' + (activeTagFilter === 'all' ? ' active' : '');
+      allBtn.textContent = '全部';
+      allBtn.addEventListener('click', () => {
+        activeTagFilter = 'all';
+        renderTagFilterBar();
+        renderCards();
+      });
+      bar.appendChild(allBtn);
+
+      // 各個 #標籤 膠囊（支援長按 0.4 秒拖移排序）
+      tags.forEach(tag => {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'tag-pill' + (activeTagFilter.toLowerCase() === tag.toLowerCase() ? ' active' : '');
+        pill.dataset.tag = tag;
+        const pKey = getPlayerTagKey(tag);
+        if (pKey) pill.dataset.playerTag = pKey;
+        pill.textContent = `#${tag}`;
+
+        let pressTimer = null;
+        let isDragging = false;
+        let hasDragged = false;
+
+        const startDrag = (e) => {
+          isDragging = true;
+          hasDragged = true;
+          pill.classList.add('dragging');
+          if (navigator.vibrate) navigator.vibrate(25);
+        };
+
+        pill.addEventListener('pointerdown', (e) => {
+          hasDragged = false;
+          pressTimer = setTimeout(() => startDrag(e), 400);
+        });
+
+        pill.addEventListener('pointermove', (e) => {
+          if (!isDragging) return;
+          e.preventDefault();
+          const el = document.elementFromPoint(e.clientX, e.clientY);
+          const target = el ? el.closest('.tag-pill[data-tag]') : null;
+          if (target && target !== pill && target.parentElement === bar) {
+            const pills = [...bar.querySelectorAll('.tag-pill[data-tag]')];
+            const fromIdx = pills.indexOf(pill);
+            const toIdx = pills.indexOf(target);
+            if (fromIdx < toIdx) {
+              bar.insertBefore(pill, target.nextSibling);
+            } else {
+              bar.insertBefore(pill, target);
+            }
+          }
+        });
+
+        const endDrag = () => {
+          clearTimeout(pressTimer);
+          if (isDragging) {
+            isDragging = false;
+            pill.classList.remove('dragging');
+            const newOrder = [...bar.querySelectorAll('.tag-pill[data-tag]')].map(b => b.dataset.tag);
+            saveTagOrder(newOrder);
+          }
+        };
+
+        pill.addEventListener('pointerup', endDrag);
+        pill.addEventListener('pointercancel', endDrag);
+        pill.addEventListener('pointerleave', () => { if (!isDragging) clearTimeout(pressTimer); });
+
+        pill.addEventListener('click', () => {
+          if (hasDragged) return; // 剛拖完不觸發篩選
+          activeTagFilter = activeTagFilter.toLowerCase() === tag.toLowerCase() ? 'all' : tag;
+          renderTagFilterBar();
+          renderCards();
+        });
+
+        bar.appendChild(pill);
       });
     }
 
@@ -1414,20 +1644,23 @@
         }
       });
 
-      dataRef.on('value', (snapshot) => {
+           dataRef.on('value', (snapshot) => {
         const val = snapshot.val();
         if (val) {
           state.title = val.title || defaultState.title;
           state.theme = val.theme || defaultState.theme;
           state.coverImage = val.coverImage || '';
           state.recentTags = Array.isArray(val.recentTags) ? val.recentTags : [];
+          state.tagOrder = Array.isArray(val.tagOrder) ? val.tagOrder : []; //
           state.categories = Array.isArray(val.categories) ? val.categories : defaultState.categories;
           state.cards = Array.isArray(val.cards) ? val.cards : (val.cards ? Object.values(val.cards) : []);
         }
         applyThemeAndTitle();
         renderCategoryOptions();
+        renderTagFilterBar(); //
         renderCards();
         setSyncStatus('online', isAdmin ? '管理員模式（已同步）' : '瀏覽模式（已同步）');
+
       }, (error) => {
         console.error(error);
         setSyncStatus('error', '連線失敗，請檢查資料庫規則');
