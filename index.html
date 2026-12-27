@@ -462,6 +462,52 @@
     .note-bubble:first-child {
       border-top-left-radius: 5px;
     }
+    /* === 暱稱與日期列 === */
+    .note-header {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 3px;
+      padding-left: 2px;
+    }
+    .note-nickname {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+      opacity: 0.9;
+    }
+    .note-date {
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: rgba(85, 95, 105, 0.55); /* 預設淡灰 */
+    }
+    /* 五位選手專屬同色系淡灰日期 */
+    .card[data-player="doran"] .note-date { color: rgba(138, 90, 59, 0.55); }
+    .card[data-player="oner"] .note-date  { color: rgba(176, 125, 43, 0.6); }
+    .card[data-player="faker"] .note-date { color: rgba(110, 112, 115, 0.58); }
+    .card[data-player="peyz"] .note-date  { color: rgba(94, 120, 153, 0.58); }
+    .card[data-player="keria"] .note-date { color: rgba(122, 84, 66, 0.55); }
+
+    /* 最後一顆氣泡右下角外側時間（LINE 風格） */
+    .bubble-last-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      max-width: 100%;
+    }
+    .note-time {
+      font-size: 0.66rem;
+      color: rgba(85, 95, 105, 0.55);
+      white-space: nowrap;
+      padding-bottom: 2px;
+      flex-shrink: 0;
+    }
+    .card[data-player="doran"] .note-time { color: rgba(138, 90, 59, 0.55); }
+    .card[data-player="oner"] .note-time  { color: rgba(176, 125, 43, 0.6); }
+    .card[data-player="faker"] .note-time { color: rgba(110, 112, 115, 0.58); }
+    .card[data-player="peyz"] .note-time  { color: rgba(94, 120, 153, 0.58); }
+    .card[data-player="keria"] .note-time { color: rgba(122, 84, 66, 0.55); }
+
 
     .card-footer {
       padding: 7px 12px;
@@ -768,8 +814,20 @@
           <select id="categoryInput"></select>
         </div>
         <div class="form-group">
-          <label>例句（按 Enter 換行會自動分成多顆對話氣泡）</label>
-          <textarea id="noteInput" placeholder="可紀錄使用情境或例句，按 Enter 換行即拆成另一顆氣泡..."></textarea>
+          <label>例句</label>
+          <textarea id="noteInput" placeholder="可紀錄使用情境或例句..."></textarea>
+        </div>
+        <div class="form-group">
+          <div style="display:flex; gap:8px;">
+            <div style="flex:1;">
+              <label>Bubble 日期（選填）</label>
+              <input type="text" id="bubbleDateInput" placeholder="例：260722">
+            </div>
+            <div style="flex:1;">
+              <label>訊息時間（選填）</label>
+              <input type="text" id="bubbleTimeInput" placeholder="例：14:07">
+            </div>
+          </div>
         </div>
         <div class="form-group">
           <label>備註</label>
@@ -783,7 +841,7 @@
             <div class="crop-viewport" id="cropViewport">
               <img id="cropImg" src="" alt="裁切預覽">
             </div>
-            <div class="crop-hint">在框內按住拖曳移動位置；框住的畫面就是存檔後卡片顯示的樣子。</div>
+            <div class="crop-hint">在框內拖曳移動位置；框住的畫面為存檔後卡片顯示的樣子。</div>
             <div class="crop-controls">
               <span>縮放</span>
               <input type="range" id="cropZoom" min="0.5" max="3" step="0.02" value="1">
@@ -835,7 +893,7 @@
   <script>
     const ADMIN_EMAIL = "qwesammy8@gmail.com";
 
-    // === 未標註選手時的隨機頭貼總數（之後增加新圖片，直接改這個數字就好！） ===
+     // === 未標註選手時的隨機頭貼總數（之後增加新圖片，直接改這個數字就好！） ===
     const RANDOM_AVATAR_COUNT = 30;
 
     const firebaseConfig = {
@@ -849,14 +907,15 @@
       measurementId: "G-MG8551F3CX"
     };
 
-        // === T1 選手標籤識別設定 ===
+     // === T1 選手標籤識別設定（含 Bubble 暱稱） ===
     const PLAYER_THEMES = [
-      { key: 'doran', img: 'DORAN.jpg', label: 'Doran', match: ['doran', '도란'] },
-      { key: 'oner',  img: 'ONER.jpg',  label: 'Oner',  match: ['oner', '오너'] },
-      { key: 'faker', img: 'FAKER.jpg', label: 'Faker', match: ['faker', '페이커'] },
-      { key: 'peyz',  img: 'PEYZ.jpg',  label: 'Peyz',  match: ['peyz', '페이즈'] },
-      { key: 'keria', img: 'KERIA.jpg', label: 'Keria', match: ['keria', '케리아'] }
+      { key: 'doran', img: 'DORAN.jpg', label: 'Doran', nickname: '란이',   match: ['doran', '도란'] },
+      { key: 'oner',  img: 'ONER.jpg',  label: 'Oner',  nickname: '쭌이',   match: ['oner', '오너'] },
+      { key: 'faker', img: 'FAKER.jpg', label: 'Faker', nickname: '우리혁', match: ['faker', '페이커'] },
+      { key: 'peyz',  img: 'PEYZ.jpg',  label: 'Peyz',  nickname: '솬이',   match: ['peyz', '페이즈'] },
+      { key: 'keria', img: 'KERIA.jpg', label: 'Keria', nickname: '민석이', match: ['keria', '케리아'] }
     ];
+
 
 
     function detectPlayerFromTags(tags) {
@@ -1140,18 +1199,43 @@
       const avatarAlt = player ? player.label : '頭貼';
       const tagsHtml = cardTags.map(t => `<span class="card-tag-badge" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</span>`).join('');
 
-      // 依換行符號拆分成多顆自適應寬度對話氣泡
+           // 依換行符號拆分成多顆自適應寬度對話氣泡（含暱稱、日期、右下角時間）
       let noteHtml = '';
       if (card.note) {
         const lines = card.note.split('\n').map(l => l.trim()).filter(l => l.length > 0);
         if (lines.length > 0) {
-          const bubblesHtml = lines.map(line => `<div class="note-bubble">${escapeHtml(line)}</div>`).join('');
+          const nickHtml = player && player.nickname
+            ? `<span class="note-nickname">${escapeHtml(player.nickname)}</span>`
+            : '';
+          const cleanDate = (card.bubbleDate || '').trim();
+          const dateHtml = cleanDate
+            ? `<span class="note-date">-${escapeHtml(cleanDate)}-</span>`
+            : '';
+          const headerHtml = (nickHtml || dateHtml)
+            ? `<div class="note-header">${nickHtml}${dateHtml}</div>`
+            : '';
+
+          const cleanTime = (card.bubbleTime || '').trim();
+          const bubblesHtml = lines.map((line, i) => {
+            if (i === lines.length - 1 && cleanTime) {
+              return `<div class="bubble-last-row">
+                <div class="note-bubble">${escapeHtml(line)}</div>
+                <span class="note-time">${escapeHtml(cleanTime)}</span>
+              </div>`;
+            }
+            return `<div class="note-bubble">${escapeHtml(line)}</div>`;
+          }).join('');
+
           noteHtml = `<div class="card-note-row">
             <img class="note-avatar-img" src="${avatarSrc}" alt="${escapeHtml(avatarAlt)}">
-            <div class="note-bubbles-col">${bubblesHtml}</div>
+            <div class="note-bubbles-col">
+              ${headerHtml}
+              ${bubblesHtml}
+            </div>
           </div>`;
         }
       }
+
 
       const remarkHtml = card.remark
         ? `<div class="card-remark">${escapeHtml(card.remark)}</div>`
@@ -1417,6 +1501,9 @@
         document.getElementById('categoryInput').value = card.category || state.categories[0];
         document.getElementById('noteInput').value = card.note || '';
         document.getElementById('remarkInput').value = card.remark || '';
+        document.getElementById('bubbleDateInput').value = card.bubbleDate || '';
+        document.getElementById('bubbleTimeInput').value = card.bubbleTime || '';
+
 
         if (card.image) {
           const isLocal = card.image.startsWith('data:');
@@ -1510,6 +1597,8 @@
         category: document.getElementById('categoryInput').value,
         note: document.getElementById('noteInput').value.trim(),
         remark: document.getElementById('remarkInput').value.trim(),
+        bubbleDate: document.getElementById('bubbleDateInput').value.trim(),
+        bubbleTime: document.getElementById('bubbleTimeInput').value.trim(),
         image: finalImage
       };
       if (id) {
