@@ -940,6 +940,100 @@
       font-family: "Gowun Dodum", "Noto Sans TC", sans-serif;
     }
 
+    /* === 標題列與右側立體會員卡按鈕 === */
+    .header-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      gap: 12px;
+    }
+
+    .t1-card-btn {
+      position: relative;
+      width: 58px;
+      height: 92px;
+      padding: 0;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      overflow: hidden;
+      transform: perspective(400px) rotateY(-12deg) rotateX(6deg);
+      box-shadow:
+        6px 10px 18px rgba(0, 0, 0, 0.28),
+        0 2px 4px rgba(0, 0, 0, 0.15);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .t1-card-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    /* 卡片表面淡淡的斜向反光 */
+    .t1-card-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, transparent 45%, rgba(0, 0, 0, 0.15) 100%);
+      pointer-events: none;
+    }
+    .t1-card-btn:hover {
+      transform: perspective(400px) rotateY(-4deg) rotateX(2deg) translateY(-3px) scale(1.04);
+      box-shadow:
+        8px 14px 22px rgba(0, 0, 0, 0.32),
+        0 4px 8px rgba(0, 0, 0, 0.18);
+    }
+    .t1-card-btn:active {
+      transform: perspective(400px) rotateY(0deg) rotateX(0deg) scale(0.95);
+      box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+
+    /* === 選手名言語錄彈跳卡片 === */
+    .quote-card {
+      background: linear-gradient(160deg, #1b1111 0%, #3a1212 60%, #5c1919 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 26px 22px 22px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      position: relative;
+    }
+    .quote-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f5d8d8;
+      margin-bottom: 14px;
+    }
+    .quote-kr {
+      font-family: "TmoneyBold", "Noto Sans TC", sans-serif;
+      font-size: 1.25rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+      word-break: keep-all;
+    }
+    .quote-zh {
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.86);
+      margin-bottom: 16px;
+    }
+    .quote-author {
+      font-family: "TmoneyRegular", "Noto Sans TC", sans-serif;
+      font-size: 0.84rem;
+      color: #f2bebe;
+      font-weight: 600;
+    }
+
 /* === 手機版專屬放大 === */
     @media (max-width: 600px) {
       .card-body { padding: 14px 16px; gap: 8px; }
@@ -955,9 +1049,9 @@
       .card-remark { font-size: 0.8rem; padding: 8px 11px; }
 
       .note-avatar-img { width: 45px; height: 45px; }
-      .note-nickname { font-size: 0.9rem; }
+      .note-nickname { font-size: 1.1rem; }
       .note-date { font-size: 0.65rem; }
-      .note-bubble { font-size: 0.95rem; padding: 8px 15px; }
+      .note-bubble { font-size: 1.2rem; padding: 8px 15px; }
       .note-time { font-size: 0.55rem; }
     }
 
@@ -978,19 +1072,23 @@
       </div>
       <input type="file" id="coverFileInput" accept="image/*" style="display:none;">
     </div>
-
     <header>
-      <div>
-        <h1 id="siteTitle" title="管理員點擊即可修改標題">
-          <span id="siteTitleText">競男韓文單字庫</span>
-          <span class="edit-icon admin-only">✏️</span>
-        </h1>
-        <div style="margin-top: 5px;">
-          <span class="sync-status">
-            <span class="sync-dot" id="syncDot"></span>
-            <span id="syncText">準備連線...</span>
-          </span>
+      <div class="header-top-row">
+        <div>
+          <h1 id="siteTitle" title="管理員點擊即可修改標題">
+            <span id="siteTitleText">競男韓文單字庫</span>
+            <span class="edit-icon admin-only">✏️</span>
+          </h1>
+          <div style="margin-top: 5px;">
+            <span class="sync-status">
+              <span class="sync-dot" id="syncDot"></span>
+              <span id="syncText">準備連線...</span>
+            </span>
+          </div>
         </div>
+        <button type="button" class="t1-card-btn" id="btnOpenQuote" title="抽一句選手名言">
+          <img src="t1-card.jpg" alt="T1 語錄小卡">
+        </button>
       </div>
       <div class="header-actions">
         <div class="theme-picker" title="切換莫蘭迪配色">
@@ -1138,6 +1236,43 @@
     </div>
   </div>
 
+   <!-- LCK 選手名言語錄彈跳視窗 -->
+  <div class="modal-overlay" id="quoteModal">
+    <div class="random-modal-box">
+      <div class="quote-card">
+        <div class="quote-badge">LCK QUOTE</div>
+        <div class="quote-kr" id="quoteKr"></div>
+        <div class="quote-zh" id="quoteZh"></div>
+        <div class="quote-author" id="quoteAuthor"></div>
+      </div>
+      <div class="random-modal-actions">
+        <button type="button" class="btn-primary" id="btnNextQuote">🎲 再抽一句</button>
+        <button type="button" class="btn-outline admin-only" id="btnOpenQuoteManager">管理語錄</button>
+        <button type="button" class="btn-outline" id="btnCloseQuote">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 管理語錄 Modal（管理員專屬） -->
+  <div class="modal-overlay" id="quoteManagerModal">
+    <div class="modal">
+      <h2>管理選手名言語錄</h2>
+      <div class="form-group" style="background: rgba(0,0,0,0.03); padding: 12px; border-radius: 10px;">
+        <input type="text" id="newQuoteKr" placeholder="韓文名言（必填）" style="margin-bottom: 6px;">
+        <input type="text" id="newQuoteZh" placeholder="中文翻譯（選填）" style="margin-bottom: 6px;">
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="newQuoteAuthor" placeholder="例：— Faker (이상혁)" style="flex:1;">
+          <button type="button" class="btn-primary" id="btnAddQuote">新增</button>
+        </div>
+      </div>
+      <div id="quoteList" style="display:flex; flex-direction:column; gap:8px; margin:12px 0; max-height: 45vh; overflow-y:auto;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" id="btnCloseQuoteManager">完成</button>
+      </div>
+    </div>
+  </div>
+
+
   <!-- 隨機抽卡彈跳視窗 -->
   <div class="modal-overlay" id="randomModal">
     <div class="random-modal-box">
@@ -1217,14 +1352,18 @@
     }
 
 
-    const defaultState = {
+        const defaultState = {
       title: '競男翻譯機LOADING...',
       theme: 'blue',
       coverImage: '',
       recentTags: [],
       categories: ['節慶', '日常', '網路流行', '追星/電競'],
-      cards: []
+      cards: [],
+      quotes: [
+        { kr: "모든 길은 결국 저를 통합니다.", zh: "所有的道路，最終都會通向我。", author: "— Faker 이상혁" }
+      ]
     };
+
 
     let state = JSON.parse(JSON.stringify(defaultState));
     let currentCardTags = [];
@@ -2046,6 +2185,7 @@
           state.tagOrder = Array.isArray(val.tagOrder) ? val.tagOrder : []; //
           state.categories = Array.isArray(val.categories) ? val.categories : defaultState.categories;
           state.cards = Array.isArray(val.cards) ? val.cards : (val.cards ? Object.values(val.cards) : []);
+          state.quotes = Array.isArray(val.quotes) ? val.quotes : (val.quotes ? Object.values(val.quotes) : defaultState.quotes);
         }
         applyThemeAndTitle();
         renderCategoryOptions();
@@ -2345,6 +2485,95 @@
       state.categories.push(name);
       input.value = '';
       renderCategoryList();
+      pushState();
+    });
+
+    // === LCK 選手名言 / 激勵語錄小卡（Firebase 雲端管理版） ===
+    const quoteModal = document.getElementById('quoteModal');
+    const quoteManagerModal = document.getElementById('quoteManagerModal');
+    let lastQuoteIdx = -1;
+
+    function getQuotesPool() {
+      return (Array.isArray(state.quotes) && state.quotes.length > 0) ? state.quotes : defaultState.quotes;
+    }
+
+    function showRandomQuote() {
+      const pool = getQuotesPool();
+      if (pool.length === 0) {
+        document.getElementById('quoteKr').textContent = '目前還沒有語錄喔！';
+        document.getElementById('quoteZh').textContent = '管理員可以點擊下方「管理語錄」新增。';
+        document.getElementById('quoteAuthor').textContent = '';
+        quoteModal.classList.add('open');
+        return;
+      }
+      let idx = Math.floor(Math.random() * pool.length);
+      if (pool.length > 1 && idx === lastQuoteIdx) {
+        idx = (idx + 1) % pool.length;
+      }
+      lastQuoteIdx = idx;
+      const q = pool[idx];
+      document.getElementById('quoteKr').textContent = q.kr || '';
+      document.getElementById('quoteZh').textContent = q.zh || '';
+      document.getElementById('quoteAuthor').textContent = q.author || '';
+      quoteModal.classList.add('open');
+    }
+
+    function renderQuoteList() {
+      const list = document.getElementById('quoteList');
+      list.innerHTML = '';
+      if (!Array.isArray(state.quotes)) state.quotes = [...defaultState.quotes];
+      if (state.quotes.length === 0) {
+        list.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:0.85rem;padding:12px;">尚無語錄，請從上方新增～</div>';
+        return;
+      }
+      state.quotes.forEach((q, idx) => {
+        const item = document.createElement('div');
+        item.style.cssText = 'display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding:8px 10px; border:1px solid #e5e7eb; border-radius:8px; background:#fff;';
+        item.innerHTML = `
+          <div style="flex:1; min-width:0; font-size:0.84rem; line-height:1.45;">
+            <div style="font-weight:700; color:var(--text-main);">${escapeHtml(q.kr || '')}</div>
+            ${q.zh ? `<div style="color:var(--text-muted); font-size:0.78rem;">${escapeHtml(q.zh)}</div>` : ''}
+            ${q.author ? `<div style="color:var(--primary); font-size:0.75rem; margin-top:2px;">${escapeHtml(q.author)}</div>` : ''}
+          </div>
+          <button type="button" class="btn-danger" style="padding:4px 8px; font-size:0.75rem; flex-shrink:0;">刪除</button>
+        `;
+        item.querySelector('button').addEventListener('click', () => {
+          if (!confirm('確定要刪除這句語錄嗎？')) return;
+          state.quotes.splice(idx, 1);
+          renderQuoteList();
+          pushState();
+        });
+        list.appendChild(item);
+      });
+    }
+
+    document.getElementById('btnOpenQuote').addEventListener('click', showRandomQuote);
+    document.getElementById('btnNextQuote').addEventListener('click', showRandomQuote);
+    document.getElementById('btnCloseQuote').addEventListener('click', () => quoteModal.classList.remove('open'));
+    quoteModal.addEventListener('click', (e) => {
+      if (e.target === quoteModal) quoteModal.classList.remove('open');
+    });
+
+    document.getElementById('btnOpenQuoteManager').addEventListener('click', () => {
+      if (!isAdmin) return;
+      renderQuoteList();
+      quoteManagerModal.classList.add('open');
+    });
+    document.getElementById('btnCloseQuoteManager').addEventListener('click', () => {
+      quoteManagerModal.classList.remove('open');
+    });
+    document.getElementById('btnAddQuote').addEventListener('click', () => {
+      if (!isAdmin) return;
+      const kr = document.getElementById('newQuoteKr').value.trim();
+      const zh = document.getElementById('newQuoteZh').value.trim();
+      const author = document.getElementById('newQuoteAuthor').value.trim();
+      if (!kr) return alert('請至少輸入韓文名言喔！');
+      if (!Array.isArray(state.quotes)) state.quotes = [...defaultState.quotes];
+      state.quotes.unshift({ kr, zh, author });
+      document.getElementById('newQuoteKr').value = '';
+      document.getElementById('newQuoteZh').value = '';
+      document.getElementById('newQuoteAuthor').value = '';
+      renderQuoteList();
       pushState();
     });
 
