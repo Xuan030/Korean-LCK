@@ -398,6 +398,7 @@
     .card-abbr-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 16px; background: var(--abbr-bg); color: var(--abbr-text); }
     .card-var-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 16px; background: var(--var-bg); color: var(--var-text); }
     .card-idiom-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 16px; background: var(--idiom-bg); color: var(--idiom-text); }
+    .card-pos-badge { font-size: 0.71rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: rgba(107, 129, 140, 0.14); color: var(--text-main); }
     .card-tag-badge { font-size: 0.71rem; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: rgba(255, 255, 255, 0.65); color: var(--text-main); cursor: pointer; }
     .card-tag-badge:hover { background: rgba(255, 255, 255, 0.9); }
 
@@ -562,6 +563,21 @@
     .checkbox-group { flex: 1; display: flex; align-items: center; gap: 6px; background: rgba(0, 0, 0, 0.03); padding: 8px 9px; border-radius: 8px; cursor: pointer; }
     .checkbox-group input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); }
     .checkbox-group label { margin-bottom: 0; cursor: pointer; font-size: 0.84rem; white-space: nowrap; }
+    .pos-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .pos-row .checkbox-group {
+      flex: 1 1 calc(20% - 6px);
+      min-width: 62px;
+      padding: 6px 8px;
+      justify-content: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 0;
+    }
     .form-group input[type="text"], .form-group select, .form-group textarea { width: 100%; padding: 8px 10px; border: 1px solid #d0d7de; border-radius: 8px; font-size: 0.9rem; outline: none; }
     .form-group textarea { min-height: 68px; resize: vertical; }
 
@@ -614,8 +630,6 @@
       margin-top: 6px;
       font-size: 0.75rem;
       color: var(--text-muted);
-      max-height: 56px;
-      overflow: hidden;
     }
     .recent-tag-btn {
       background: rgba(0, 0, 0, 0.05);
@@ -962,16 +976,16 @@
       transform: rotate(0deg) scale(0.94);
     }
 
-     /* === 選手名言語錄彈跳卡片 === */
+    /* === 選手名言語錄彈跳卡片 === */
     .quote-card {
       background: linear-gradient(160deg, #1b1111 0%, #3a1212 60%, #5c1919 100%);
       color: #fff;
       border-radius: 18px;
-      padding: 24px 22px 44px; /* 底部多留一點空間給作者，避免字數多時重疊 */
+      padding: 24px 22px 44px;
       min-height: 190px;
       display: flex;
       flex-direction: column;
-      justify-content: center; /* 韓文＋中文會在扣除底部留白後的區域正中央 */
+      justify-content: center;
       gap: 6px;
       text-align: center;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
@@ -993,7 +1007,7 @@
       -webkit-text-stroke: 0.4px rgba(255, 255, 255, 0.9);
     }
     .quote-author {
-      position: absolute; /* 固定釘在最下方，不干擾上面的置中 */
+      position: absolute;
       left: 0;
       right: 0;
       bottom: 14px;
@@ -1003,7 +1017,6 @@
       font-weight: 600;
     }
 
-
     /* === 手機版專屬放大 === */
     @media (max-width: 600px) {
       .card-body { padding: 14px 16px; gap: 8px; }
@@ -1011,7 +1024,8 @@
       .card-abbr-badge,
       .card-var-badge,
       .card-idiom-badge { font-size: 0.78rem; padding: 3px 10px; }
-      .card-tag-badge { font-size: 0.75rem; padding: 3px 8px; }
+      .card-tag-badge,
+      .card-pos-badge { font-size: 0.75rem; padding: 3px 8px; }
 
       .card-word { font-size: 1.5rem; }
       .card-meaning { font-size: 1.2rem; }
@@ -1125,11 +1139,18 @@
               <label for="isIdiomInput">慣用語</label>
             </div>
           </div>
+          <div class="pos-row">
+            <label class="checkbox-group"><input type="checkbox" name="pos" value="N."> N.</label>
+            <label class="checkbox-group"><input type="checkbox" name="pos" value="V."> V.</label>
+            <label class="checkbox-group"><input type="checkbox" name="pos" value="A."> A.</label>
+            <label class="checkbox-group"><input type="checkbox" name="pos" value="Adv."> Adv.</label>
+            <label class="checkbox-group"><input type="checkbox" name="pos" value="片語"> 片語</label>
+          </div>
         </div>
         <div class="form-group">
           <label>標籤</label>
           <div class="tags-editor" id="tagsEditor">
-            <input type="text" id="tagTypingInput" placeholder="例：#Faker 然後按空白鍵...">
+            <input type="text" id="tagTypingInput" placeholder="例：#🐈‍⬛ 或 #Faker 然後按空白鍵...">
           </div>
           <div class="recent-tags" id="recentTagsBox"></div>
         </div>
@@ -1274,14 +1295,24 @@
       measurementId: "G-MG8551F3CX"
     };
 
-    // === T1 選手標籤識別設定（含 Bubble 暱稱） ===
+    // === T1 選手標籤識別設定（含 Bubble 暱稱與動物 emoji） ===
     const PLAYER_THEMES = [
-      { key: 'doran', img: 'DORAN.jpg', label: 'Doran', nickname: '란이',   match: ['doran', '도란'] },
-      { key: 'oner',  img: 'ONER.jpg',  label: 'Oner',  nickname: '쭌이',   match: ['oner', '오너'] },
-      { key: 'faker', img: 'FAKER.jpg', label: 'Faker', nickname: '우리혁', match: ['faker', '페이커'] },
-      { key: 'peyz',  img: 'PEYZ.jpg',  label: 'Peyz',  nickname: '솬이',   match: ['peyz', '페이즈'] },
-      { key: 'keria', img: 'KERIA.jpg', label: 'Keria', nickname: '민석이', match: ['keria', '케리아'] }
+      { key: 'doran', img: 'DORAN.jpg', label: 'Doran', nickname: '란이',   emoji: '🐿️', match: ['doran', '도란', '🐿️', '🐿'] },
+      { key: 'oner',  img: 'ONER.jpg',  label: 'Oner',  nickname: '쭌이',   emoji: '🐯', match: ['oner', '오너', '🐯'] },
+      { key: 'faker', img: 'FAKER.jpg', label: 'Faker', nickname: '우리혁', emoji: '🐈‍⬛', match: ['faker', '페이커', '🐈‍⬛', '🐈', '🐱'] },
+      { key: 'peyz',  img: 'PEYZ.jpg',  label: 'Peyz',  nickname: '솬이',   emoji: '🐨', match: ['peyz', '페이즈', '🐨'] },
+      { key: 'keria', img: 'KERIA.jpg', label: 'Keria', nickname: '민석이', emoji: '🐶', match: ['keria', '케리아', '🐶'] }
     ];
+
+    function formatTagDisplay(tag) {
+      const lower = String(tag || '').trim().toLowerCase();
+      for (const p of PLAYER_THEMES) {
+        if (p.match.some(m => lower === m || lower.includes(m))) {
+          return p.emoji;
+        }
+      }
+      return `#${tag}`;
+    }
 
     function detectPlayerFromTags(tags) {
       if (!Array.isArray(tags) || tags.length === 0) return null;
@@ -1505,7 +1536,7 @@
       currentCardTags.forEach((tag, idx) => {
         const chip = document.createElement('span');
         chip.className = 'tag-chip';
-        chip.innerHTML = `#${escapeHtml(tag)} <button type="button" aria-label="刪除標籤">&times;</button>`;
+        chip.innerHTML = `${escapeHtml(formatTagDisplay(tag))} <button type="button" aria-label="刪除標籤">&times;</button>`;
         chip.querySelector('button').addEventListener('click', () => {
           currentCardTags.splice(idx, 1);
           renderCurrentCardTags();
@@ -1538,7 +1569,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'recent-tag-btn';
-        btn.textContent = `#${tag}`;
+        btn.textContent = formatTagDisplay(tag);
         btn.addEventListener('click', () => addTagToCurrentCard(tag));
         box.appendChild(btn);
       });
@@ -1649,10 +1680,12 @@
 
       const avatarSrc = player ? player.img : getRandomAvatarForCard(card.id);
       const avatarAlt = player ? player.label : '頭貼';
+      const posHtml = (Array.isArray(card.pos) ? card.pos : [])
+        .map(p => `<span class="card-pos-badge">${escapeHtml(p)}</span>`).join('');
       const tagsHtml = cardTags.map(t => {
         const pKey = getPlayerTagKey(t);
         const pAttr = pKey ? ` data-player-tag="${pKey}"` : '';
-        return `<span class="card-tag-badge" data-tag="${escapeHtml(t)}"${pAttr}>#${escapeHtml(t)}</span>`;
+        return `<span class="card-tag-badge" data-tag="${escapeHtml(t)}"${pAttr}>${escapeHtml(formatTagDisplay(t))}</span>`;
       }).join('');
 
       let noteHtml = '';
@@ -1710,6 +1743,7 @@
             ${card.isAbbr ? `<span class="card-abbr-badge">縮略語</span>` : ''}
             ${card.isVar ? `<span class="card-var-badge">變體</span>` : ''}
             ${card.isIdiom ? `<span class="card-idiom-badge">慣用語</span>` : ''}
+            ${posHtml}
             ${tagsHtml}
           </div>
           <div class="card-main-row">
@@ -1759,8 +1793,14 @@
           (filterTag === 'idiom' && isIdiom) ||
           (filterTag === 'normal' && !isAbbr && !isVar && !isIdiom);
         const matchChosung = activeChosung === 'all' || getFirstChosung(card.word) === activeChosung;
-        const matchPillTag = activeTagFilter === 'all' ||
-          cardTags.some(t => t.toLowerCase() === activeTagFilter.toLowerCase());
+        const matchPillTag = activeTagFilter === 'all' || (() => {
+          const activePKey = getPlayerTagKey(activeTagFilter);
+          return cardTags.some(t => {
+            if (activePKey) return getPlayerTagKey(t) === activePKey;
+            return t.toLowerCase() === activeTagFilter.toLowerCase();
+          });
+        })();
+
         const matchQuery = !query ||
           card.word.toLowerCase().includes(query) ||
           (card.origin && card.origin.toLowerCase().includes(query)) ||
@@ -1779,8 +1819,9 @@
         card.tags.forEach(t => {
           const clean = String(t || '').trim();
           if (!clean) return;
-          const lower = clean.toLowerCase();
-          if (!foundMap.has(lower)) foundMap.set(lower, clean);
+          const pKey = getPlayerTagKey(clean);
+          const mapKey = pKey ? `player:${pKey}` : clean.toLowerCase();
+          if (!foundMap.has(mapKey)) foundMap.set(mapKey, clean);
         });
       });
 
@@ -1791,27 +1832,32 @@
       const result = [];
       const used = new Set();
 
+      const resolveMapKey = (tag) => {
+        const pKey = getPlayerTagKey(tag);
+        return pKey ? `player:${pKey}` : String(tag).toLowerCase();
+      };
+
       baseOrder.forEach(tag => {
-        const lower = String(tag).toLowerCase();
-        if (used.has(lower)) return;
-        if (DEFAULT_TAG_ORDER.some(d => d.toLowerCase() === lower) || foundMap.has(lower)) {
-          result.push(foundMap.get(lower) || tag);
-          used.add(lower);
+        const mapKey = resolveMapKey(tag);
+        if (used.has(mapKey)) return;
+        if (DEFAULT_TAG_ORDER.some(d => resolveMapKey(d) === mapKey) || foundMap.has(mapKey)) {
+          result.push(foundMap.get(mapKey) || tag);
+          used.add(mapKey);
         }
       });
 
       DEFAULT_TAG_ORDER.forEach(d => {
-        const lower = d.toLowerCase();
-        if (!used.has(lower)) {
-          result.push(foundMap.get(lower) || d);
-          used.add(lower);
+        const mapKey = resolveMapKey(d);
+        if (!used.has(mapKey)) {
+          result.push(foundMap.get(mapKey) || d);
+          used.add(mapKey);
         }
       });
 
-      foundMap.forEach((orig, lower) => {
-        if (!used.has(lower)) {
+      foundMap.forEach((orig, mapKey) => {
+        if (!used.has(mapKey)) {
           result.push(orig);
-          used.add(lower);
+          used.add(mapKey);
         }
       });
 
@@ -1843,13 +1889,20 @@
       bar.appendChild(allBtn);
 
       tags.forEach(tag => {
+        const pKey = getPlayerTagKey(tag);
+        const isActive = (() => {
+          if (activeTagFilter === 'all') return false;
+          const activePKey = getPlayerTagKey(activeTagFilter);
+          if (activePKey && pKey) return activePKey === pKey;
+          return activeTagFilter.toLowerCase() === tag.toLowerCase();
+        })();
+
         const pill = document.createElement('button');
         pill.type = 'button';
-        pill.className = 'tag-pill' + (activeTagFilter.toLowerCase() === tag.toLowerCase() ? ' active' : '');
+        pill.className = 'tag-pill' + (isActive ? ' active' : '');
         pill.dataset.tag = tag;
-        const pKey = getPlayerTagKey(tag);
         if (pKey) pill.dataset.playerTag = pKey;
-        pill.textContent = `#${tag}`;
+        pill.textContent = formatTagDisplay(tag);
 
         let pressTimer = null;
         let isDragging = false;
@@ -1973,7 +2026,7 @@
             e.preventDefault();
             return;
           }
-          activeTagFilter = activeTagFilter.toLowerCase() === tag.toLowerCase() ? 'all' : tag;
+          activeTagFilter = isActive ? 'all' : tag;
           renderTagFilterBar();
           renderCards();
         });
@@ -2218,6 +2271,7 @@
       document.getElementById('isAbbrInput').checked = false;
       document.getElementById('isVarInput').checked = false;
       document.getElementById('isIdiomInput').checked = false;
+      document.querySelectorAll('input[name="pos"]').forEach(cb => { cb.checked = false; });
       document.getElementById('tagTypingInput').value = '';
       currentCardTags = [];
       clearImage();
@@ -2231,6 +2285,10 @@
         document.getElementById('isAbbrInput').checked = Boolean(card.isAbbr);
         document.getElementById('isVarInput').checked = Boolean(card.isVar);
         document.getElementById('isIdiomInput').checked = Boolean(card.isIdiom);
+        const savedPos = Array.isArray(card.pos) ? card.pos : [];
+        document.querySelectorAll('input[name="pos"]').forEach(cb => {
+          cb.checked = savedPos.includes(cb.value);
+        });
         currentCardTags = Array.isArray(card.tags) ? [...card.tags] : [];
         document.getElementById('originInput').value = card.origin || '';
         document.getElementById('meaningInput').value = card.meaning;
@@ -2324,6 +2382,7 @@
         isAbbr: document.getElementById('isAbbrInput').checked,
         isVar: document.getElementById('isVarInput').checked,
         isIdiom: document.getElementById('isIdiomInput').checked,
+        pos: [...document.querySelectorAll('input[name="pos"]:checked')].map(cb => cb.value),
         tags: [...currentCardTags],
         origin: document.getElementById('originInput').value.trim(),
         meaning: document.getElementById('meaningInput').value.trim(),
