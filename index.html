@@ -1215,9 +1215,7 @@
               <label for="hideImgInput">藏圖</label>
             </div>
           </div>
-          <div class="pos-row">
-          </div>
-          <div class="pos-row">
+            <div class="pos-row">
             <label class="checkbox-group"><input type="checkbox" name="pos" value="N."> N.</label>
             <label class="checkbox-group"><input type="checkbox" name="pos" value="V."> V.</label>
             <label class="checkbox-group"><input type="checkbox" name="pos" value="A."> A.</label>
@@ -1781,16 +1779,30 @@
             : '';
 
           const cleanTime = (card.bubbleTime || '').trim();
+          // 自動把「韓文單字」或 **重點** 標上螢光筆
+          const highlightLine = (rawLine) => {
+            let safe = escapeHtml(rawLine);
+            // 1. 手動用 **關鍵字** 包起來高亮（適合文法，例如 **이라네요**）
+            safe = safe.replace(/\*\*(.+?)\*\*/g, '<span class="note-hl">$1</span>');
+            // 2. 沒手動寫 ** 的話，自動抓「韓文」欄位高亮（適合一般單字，例如 팝업）
+            const w = (card.word || '').trim();
+            if (w && !rawLine.includes('**') && !w.startsWith('-')) {
+              const escapedW = escapeHtml(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              safe = safe.replace(new RegExp(escapedW, 'g'), '<span class="note-hl">$&</span>');
+            }
+            return safe;
+          };
+
           const bubblesHtml = lines.map((line, i) => {
+            const content = highlightLine(line);
             if (i === lines.length - 1 && cleanTime) {
               return `<div class="bubble-last-row">
-                <div class="note-bubble">${escapeHtml(line)}</div>
+                <div class="note-bubble">${content}</div>
                 <span class="note-time">${escapeHtml(cleanTime)}</span>
               </div>`;
             }
-            return `<div class="note-bubble">${escapeHtml(line)}</div>`;
+            return `<div class="note-bubble">${content}</div>`;
           }).join('');
-
           noteHtml = `<div class="card-note-row">
             <img class="note-avatar-img" src="${avatarSrc}" alt="${escapeHtml(avatarAlt)}">
             <div class="note-bubbles-col">
@@ -1813,7 +1825,7 @@
         : '';
 
       el.innerHTML = `
-        ${card.image ? `<img class="card-img" src="${card.image}" alt="${escapeHtml(card.word)}" title="點擊放大檢視">` : ''}
+        ${(card.image && !card.hideImg) ? `<img class="card-img" src="${card.image}" alt="${escapeHtml(card.word)}" title="點擊放大檢視">` : ''}
         <div class="card-body">
           <div class="card-badges">
             <span class="card-category">${escapeHtml(card.category || '未分類')}</span>
@@ -2541,6 +2553,7 @@
         word: document.getElementById('wordInput').value.trim(),
         isAbbr: document.getElementById('isAbbrInput').checked,
         isVar: document.getElementById('isVarInput').checked,
+        hideImg: document.getElementById('hideImgInput').checked, // ← 補上這行
         pos: [...document.querySelectorAll('input[name="pos"]:checked')].map(cb => cb.value),
         tags: [...currentCardTags],
         origin: document.getElementById('originInput').value.trim(),
