@@ -543,6 +543,12 @@
     .card-footer button { padding: 4px 10px; font-size: 0.76rem; }
     .empty-state { grid-column: 1 / -1; text-align: center; padding: 36px 16px; color: var(--text-muted); background: var(--surface); border-radius: 14px; font-size: 0.9rem; }
 
+    body.modal-open {
+      overflow: hidden;
+      position: fixed;
+      width: 100%;
+    }
+
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -553,9 +559,20 @@
       align-items: center;
       padding: 16px;
       z-index: 1000;
+      overscroll-behavior: contain;
     }
     .modal-overlay.open { display: flex; }
-    .modal { background: #fff; width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; border-radius: 18px; padding: 20px; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      padding: 20px;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
     .modal h2 { font-size: 1.18rem; margin-bottom: 14px; }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 5px; }
@@ -578,7 +595,16 @@
       font-weight: 600;
       margin-bottom: 0;
     }
-    .form-group input[type="text"], .form-group select, .form-group textarea { width: 100%; padding: 8px 10px; border: 1px solid #d0d7de; border-radius: 8px; font-size: 0.9rem; outline: none; }
+    .form-group input[type="text"],
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      font-size: 16px;
+      outline: none;
+    }
     .form-group textarea { min-height: 68px; resize: vertical; }
 
     /* Notion 風格 # 標籤輸入框 */
@@ -600,7 +626,7 @@
       min-width: 110px;
       width: auto !important;
       outline: none;
-      font-size: 0.88rem;
+      font-size: 16px;
     }
     .tag-chip {
       display: inline-flex;
@@ -1035,7 +1061,7 @@
       .note-avatar-img { width: 45px; height: 45px; }
       .note-nickname { font-size: 1rem; }
       .note-date { font-size: 0.65rem; }
-      .note-bubble { font-size: 1.15rem; }
+      .note-bubble { font-size: 1.08rem; }
       .note-time { font-size: 0.55rem; }
     }
 
@@ -1150,13 +1176,13 @@
         <div class="form-group">
           <label>標籤</label>
           <div class="tags-editor" id="tagsEditor">
-            <input type="text" id="tagTypingInput" placeholder="例：#🐈‍⬛ 或 #Faker 然後按空白鍵...">
+            <input type="text" id="tagTypingInput" placeholder="例：#標籤後按Enter">
           </div>
           <div class="recent-tags" id="recentTagsBox"></div>
         </div>
         <div class="form-group">
           <label>原詞 / 完整寫法</label>
-          <textarea id="originInput" placeholder="例：메리 크리스마스&#10;（有第二行可按 Enter 換行）" style="min-height: 48px;"></textarea>
+          <textarea id="originInput" placeholder="例：메리 크리스마스" style="min-height: 48px;"></textarea>
         </div>
         <div class="form-group">
           <label>詞意</label>
@@ -2263,6 +2289,78 @@
     document.getElementById('filterTag').addEventListener('change', renderCards);
     document.getElementById('sortOrder').addEventListener('change', renderCards);
 
+    let lockedScrollY = 0;
+    function lockBodyScroll() {
+      if (document.body.classList.contains('modal-open')) return;
+      lockedScrollY = window.scrollY;
+      document.body.style.top = `-${lockedScrollY}px`;
+      document.body.classList.add('modal-open');
+    }
+    function unlockBodyScroll() {
+      if (!document.body.classList.contains('modal-open')) return;
+      document.body.classList.remove('modal-open');
+      document.body.style.top = '';
+      window.scrollTo(0, lockedScrollY);
+    }
+    // === 新增單字卡草稿自動暫存 ===
+    const CARD_DRAFT_KEY = 'newCardDraft';
+
+    function saveCardDraft() {
+      // 編輯既有卡片時不覆蓋「新增草稿」
+      if (document.getElementById('editCardId').value) return;
+      const draft = {
+        word: document.getElementById('wordInput').value,
+        isAbbr: document.getElementById('isAbbrInput').checked,
+        isVar: document.getElementById('isVarInput').checked,
+        isIdiom: document.getElementById('isIdiomInput').checked,
+        pos: [...document.querySelectorAll('input[name="pos"]:checked')].map(cb => cb.value),
+        tags: [...currentCardTags],
+        origin: document.getElementById('originInput').value,
+        meaning: document.getElementById('meaningInput').value,
+        category: document.getElementById('categoryInput').value,
+        note: document.getElementById('noteInput').value,
+        remark: document.getElementById('remarkInput').value,
+        bubbleDate: document.getElementById('bubbleDateInput').value,
+        bubbleTime: document.getElementById('bubbleTimeInput').value
+      };
+      try { localStorage.setItem(CARD_DRAFT_KEY, JSON.stringify(draft)); } catch {}
+    }
+
+    function loadCardDraft() {
+      try {
+        const raw = localStorage.getItem(CARD_DRAFT_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        document.getElementById('wordInput').value = d.word || '';
+        document.getElementById('isAbbrInput').checked = Boolean(d.isAbbr);
+        document.getElementById('isVarInput').checked = Boolean(d.isVar);
+        document.getElementById('isIdiomInput').checked = Boolean(d.isIdiom);
+        const savedPos = Array.isArray(d.pos) ? d.pos : [];
+        document.querySelectorAll('input[name="pos"]').forEach(cb => {
+          cb.checked = savedPos.includes(cb.value);
+        });
+        currentCardTags = Array.isArray(d.tags) ? [...d.tags] : [];
+        document.getElementById('originInput').value = d.origin || '';
+        document.getElementById('meaningInput').value = d.meaning || '';
+        if (d.category && state.categories.includes(d.category)) {
+          document.getElementById('categoryInput').value = d.category;
+        }
+        document.getElementById('noteInput').value = d.note || '';
+        document.getElementById('remarkInput').value = d.remark || '';
+        document.getElementById('bubbleDateInput').value = d.bubbleDate || '';
+        document.getElementById('bubbleTimeInput').value = d.bubbleTime || '';
+      } catch {}
+    }
+
+    function clearCardDraft() {
+      try { localStorage.removeItem(CARD_DRAFT_KEY); } catch {}
+    }
+
+    // 只要表單內有任何輸入或勾選，就自動存草稿
+    document.getElementById('cardForm').addEventListener('input', saveCardDraft);
+    document.getElementById('cardForm').addEventListener('change', saveCardDraft);
+
+
     function openCardModal(id = null) {
       if (!isAdmin) return;
       renderCategoryOptions();
@@ -2273,6 +2371,8 @@
       document.getElementById('isIdiomInput').checked = false;
       document.querySelectorAll('input[name="pos"]').forEach(cb => { cb.checked = false; });
       document.getElementById('tagTypingInput').value = '';
+    document.getElementById('cardModal').classList.add('open');
+    lockBodyScroll();
       currentCardTags = [];
       clearImage();
 
@@ -2307,9 +2407,9 @@
         }
       } else {
         document.getElementById('cardModalTitle').textContent = '新增流行語單字';
+        loadCardDraft();
       }
       renderCurrentCardTags();
-      document.getElementById('cardModal').classList.add('open');
     }
 
     function clearImage() {
@@ -2322,7 +2422,13 @@
     }
 
     document.getElementById('btnOpenCard').addEventListener('click', () => openCardModal());
-    document.getElementById('btnCancelCard').addEventListener('click', () => document.getElementById('cardModal').classList.remove('open'));
+        
+      document.getElementById('btnCancelCard').addEventListener('click', () => {
+  clearCardDraft();
+  document.getElementById('cardModal').classList.remove('open');
+  unlockBodyScroll();
+});
+
     document.getElementById('btnClearImg').addEventListener('click', clearImage);
 
     document.getElementById('abbrCheckboxWrap').addEventListener('click', (e) => {
@@ -2399,7 +2505,9 @@
       } else {
         state.cards.unshift(cardData);
       }
+      if (!id) clearCardDraft();
       document.getElementById('cardModal').classList.remove('open');
+      unlockBodyScroll();
       renderCards();
       pushState();
     });
