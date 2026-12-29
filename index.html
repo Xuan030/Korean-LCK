@@ -1789,11 +1789,11 @@
         ${card.image ? `<img class="card-img" src="${card.image}" alt="${escapeHtml(card.word)}" title="點擊放大檢視">` : ''}
         <div class="card-body">
           <div class="card-badges">
-            ${posHtml}
             <span class="card-category">${escapeHtml(card.category || '未分類')}</span>
             ${card.isAbbr ? `<span class="card-abbr-badge">縮略語</span>` : ''}
             ${card.isVar ? `<span class="card-var-badge">變體</span>` : ''}
             ${tagsHtml}
+            ${posHtml ? `<div style="margin-left: auto; display: inline-flex; flex-direction: row-reverse; gap: 4px;">${posHtml}</div>` : ''}
           </div>
           <div class="card-main-row">
             <div class="card-main-left">
