@@ -538,23 +538,30 @@
     .card[data-player="keria"] .note-hl::before { background: rgba(220, 150, 130, 0.45); }
 
 
-    /* === 氣泡內自動連結其他單字卡（圓點底線 + 選手淡色） === */
+    /* === 氣泡內自動連結其他單字卡 === */
     .note-link {
-      text-decoration: underline dotted 2px rgba(107, 129, 140, 0.55);
-      text-underline-offset: 4px;
+      --dot-color: rgba(107, 129, 140, 0.55);
+      font-family: inherit;
+      font-weight: inherit;
+      text-decoration: none;
+      padding-bottom: 3px;
+      background-image: radial-gradient(circle, var(--dot-color) 1.5px, transparent 1.6px);
+      background-size: 6px 3px;
+      background-repeat: repeat-x;
+      background-position: left bottom;
       cursor: pointer;
       border-radius: 4px;
-      transition: background 0.15s ease, text-decoration-color 0.15s ease;
+      transition: background-color 0.15s ease;
     }
-    .card[data-player="doran"] .note-link { text-decoration-color: rgba(138, 90, 59, 0.5); }
-    .card[data-player="oner"] .note-link  { text-decoration-color: rgba(176, 125, 43, 0.55); }
-    .card[data-player="faker"] .note-link { text-decoration-color: rgba(110, 112, 115, 0.52); }
-    .card[data-player="peyz"] .note-link  { text-decoration-color: rgba(94, 120, 153, 0.55); }
-    .card[data-player="keria"] .note-link { text-decoration-color: rgba(122, 84, 66, 0.5); }
+    .card[data-player="doran"] .note-link { --dot-color: rgba(138, 90, 59, 0.55); }
+    .card[data-player="oner"] .note-link  { --dot-color: rgba(176, 125, 43, 0.6); }
+    .card[data-player="faker"] .note-link { --dot-color: rgba(110, 112, 115, 0.55); }
+    .card[data-player="peyz"] .note-link  { --dot-color: rgba(94, 120, 153, 0.58); }
+    .card[data-player="keria"] .note-link { --dot-color: rgba(122, 84, 66, 0.55); }
 
     .note-link:hover,
     .note-link:active {
-      background: rgba(107, 129, 140, 0.1);
+      background-color: rgba(107, 129, 140, 0.1);
     }
     .card[data-player="doran"] .note-link:active { background: rgba(138, 90, 59, 0.12); }
     .card[data-player="oner"] .note-link:active  { background: rgba(176, 125, 43, 0.14); }
@@ -1825,26 +1832,43 @@
             : '';
 
           const cleanTime = (card.bubbleTime || '').trim();
-          // 自動把「韓文單字」或 **重點** 標上螢光筆，並自動連結其他已存在的單字卡
+          // 1. 螢光筆高亮（**重點** 或本卡單字） 2. 手動文法連結 [[顯示|目標]] 3. 自動比對其他單字卡
           const highlightLine = (rawLine) => {
             const currentWord = (card.word || '').trim();
-            // 1. 先處理手動 **關鍵字** 或本卡韓文單字的螢光筆，用佔位符暫存避免跟連結衝突
             const placeholders = [];
-            const saveHl = (text) => {
-              const token = `\x00HL${placeholders.length}\x00`;
-              placeholders.push(`<span class="note-hl">${text}</span>`);
+            const saveToken = (type, html) => {
+              const token = `\x00${type}${placeholders.length}\x00`;
+              placeholders.push(html);
               return token;
             };
 
             let text = escapeHtml(rawLine);
-            text = text.replace(/\*\*(.+?)\*\*/g, (_, inner) => saveHl(inner));
 
+            // (A) 先處理手動指定的連結：[[顯示文字|目標單字]]
+            text = text.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, display, targetWord) => {
+              const cleanTarget = targetWord.trim();
+              const targetCard = state.cards.find(c => (c.word || '').trim() === cleanTarget);
+              if (targetCard) {
+                return saveToken('LK', `<span class="note-link" data-link-id="${escapeHtml(targetCard.id)}" title="點擊查看「${escapeHtml(cleanTarget)}」">${display}</span>`);
+              }
+              // 萬一找不到對應卡片，就只顯示原本的文字（不顯示雙括號）
+              return display;
+            });
+
+            // (B) 處理手動螢光筆 **關鍵字**
+            text = text.replace(/\*\*(.+?)\*\*/g, (_, inner) =>
+              saveToken('HL', `<span class="note-hl">${inner}</span>`)
+            );
+
+            // (C) 若沒手動寫 **，自動將本卡韓文單字標上螢光筆
             if (currentWord && !rawLine.includes('**') && !currentWord.startsWith('-')) {
               const escapedW = escapeHtml(currentWord).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-              text = text.replace(new RegExp(escapedW, 'g'), (match) => saveHl(match));
+              text = text.replace(new RegExp(escapedW, 'g'), (match) =>
+                saveToken('HL', `<span class="note-hl">${match}</span>`)
+              );
             }
 
-            // 2. 建立可連結的其他單字清單（長詞優先比對，排除自己、排除 - 開頭的文法、至少 2 個字避免亂配對）
+            // (D) 自動比對其他單字卡（長詞優先，排除自己、排除 - 開頭文法、至少 2 個字）
             const linkCandidates = state.cards
               .filter(c => {
                 if (!c || c.id === card.id) return false;
@@ -1857,33 +1881,32 @@
               const tw = escapeHtml((target.word || '').trim());
               if (!text.includes(tw)) return;
               const escapedTw = tw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-              const token = `\x00LK${placeholders.length}\x00`;
+              const token = saveToken('LK', `<span class="note-link" data-link-id="${escapeHtml(target.id)}" title="點擊查看「${tw}」">${tw}</span>`);
               let matched = false;
               text = text.replace(new RegExp(escapedTw, 'g'), () => {
                 matched = true;
                 return token;
               });
-              if (matched) {
-                placeholders.push(`<span class="note-link" data-link-id="${escapeHtml(target.id)}" title="點擊查看「${tw}」">${tw}</span>`);
-              }
+              if (!matched) placeholders.pop();
             });
 
-            // 3. 把暫存的螢光筆與連結標籤還原
+            // (E) 還原所有暫存標籤
             return text.replace(/\x00(?:HL|LK)(\d+)\x00/g, (_, idx) => placeholders[Number(idx)]);
           };
-
-          const bubblesHtml = lines.map((line, i) => {
-            const content = highlightLine(line);
-            if (i === lines.length - 1 && cleanTime) {
+          const bubblesHtml = lines.map((l, i) => {
+            const isLast = i === lines.length - 1;
+            const bubbleContent = highlightLine(l);
+            if (isLast && cleanTime) {
               return `<div class="bubble-last-row">
-                <div class="note-bubble">${content}</div>
-                <span class="note-time">${escapeHtml(cleanTime)}</span>
-              </div>`;
+                        <div class="note-bubble">${bubbleContent}</div>
+                        <span class="note-time">${escapeHtml(cleanTime)}</span>
+                      </div>`;
             }
-            return `<div class="note-bubble">${content}</div>`;
+            return `<div class="note-bubble">${bubbleContent}</div>`;
           }).join('');
+
           noteHtml = `<div class="card-note-row">
-            <img class="note-avatar-img" src="${avatarSrc}" alt="${escapeHtml(avatarAlt)}">
+            <img class="note-avatar-img" src="${avatarSrc}" alt="${avatarAlt}">
             <div class="note-bubbles-col">
               ${headerHtml}
               ${bubblesHtml}
