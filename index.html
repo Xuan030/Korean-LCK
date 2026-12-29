@@ -509,26 +509,27 @@
       -webkit-text-stroke: 0.42px #2b2f36;
     }
 
-    /* === 氣泡內重點螢光筆高亮（四個角圓弧 + 保持原字體） === */
+    /* === 氣泡內重點螢光筆高亮 === */
     .note-hl {
       position: relative;
       display: inline-block;
       font-family: inherit;
       font-weight: inherit;
-      padding: 0 3px;
+      padding: 0;
       z-index: 0;
     }
     .note-hl::before {
       content: "";
       position: absolute;
-      left: 0;
-      right: 0;
+      left: -2px;
+      right: -2px;
       bottom: 2px;
       height: 45%;
       border-radius: 5px;
       background: rgba(255, 224, 130, 0.78);
       z-index: -1;
     }
+
     .card[data-player="doran"] .note-hl::before { background: rgba(217, 155, 102, 0.45); }
     .card[data-player="oner"] .note-hl::before  { background: rgba(235, 195, 75, 0.5); }
     .card[data-player="faker"] .note-hl::before { background: rgba(160, 165, 175, 0.42); }
