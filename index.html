@@ -563,11 +563,11 @@
     .note-link:active {
       background-color: rgba(107, 129, 140, 0.1);
     }
-    .card[data-player="doran"] .note-link:active { background: rgba(138, 90, 59, 0.12); }
-    .card[data-player="oner"] .note-link:active  { background: rgba(176, 125, 43, 0.14); }
-    .card[data-player="faker"] .note-link:active { background: rgba(110, 112, 115, 0.12); }
-    .card[data-player="peyz"] .note-link:active  { background: rgba(94, 120, 153, 0.14); }
-    .card[data-player="keria"] .note-link:active { background: rgba(122, 84, 66, 0.12); }
+    .card[data-player="doran"] .note-link:active { background-color: rgba(138, 90, 59, 0.12); }
+    .card[data-player="oner"] .note-link:active  { background-color: rgba(176, 125, 43, 0.14); }
+    .card[data-player="faker"] .note-link:active { background-color: rgba(110, 112, 115, 0.12); }
+    .card[data-player="peyz"] .note-link:active  { background-color: rgba(94, 120, 153, 0.14); }
+    .card[data-player="keria"] .note-link:active { background-color: rgba(122, 84, 66, 0.12); }
 
 
 
@@ -1958,7 +1958,10 @@
           if (!targetCard) return;
           const container = document.getElementById('randomCardContainer');
           container.innerHTML = '';
-          container.appendChild(buildCardElement(targetCard, false));
+         
+container.appendChild(buildCardElement(targetCard, false));
+         
+document.getElementById('btnDrawAgain').style.display = 'none';
           randomModal.classList.add('open');
         });
       });
@@ -2326,6 +2329,7 @@
       const container = document.getElementById('randomCardContainer');
       container.innerHTML = '';
       container.appendChild(buildCardElement(picked, false));
+      document.getElementById('btnDrawAgain').style.display = '';
       randomModal.classList.add('open');
     }
 
