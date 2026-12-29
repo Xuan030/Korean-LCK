@@ -509,18 +509,31 @@
       -webkit-text-stroke: 0.42px #2b2f36;
     }
 
-    /* === 氣泡內重點螢光筆高亮（做法 A） === */
+    /* === 氣泡內重點螢光筆高亮（四個角圓弧 + 保持原字體） === */
     .note-hl {
-      background: linear-gradient(transparent 55%, rgba(255, 224, 130, 0.78) 55%);
-      font-weight: 800;
-      padding: 0 2px;
-      border-radius: 3px;
+      position: relative;
+      display: inline-block;
+      font-family: inherit;
+      font-weight: inherit;
+      padding: 0 3px;
+      z-index: 0;
     }
-    .card[data-player="doran"] .note-hl { background: linear-gradient(transparent 55%, rgba(217, 155, 102, 0.45) 55%); }
-    .card[data-player="oner"] .note-hl  { background: linear-gradient(transparent 55%, rgba(235, 195, 75, 0.5) 55%); }
-    .card[data-player="faker"] .note-hl { background: linear-gradient(transparent 55%, rgba(160, 165, 175, 0.42) 55%); }
-    .card[data-player="peyz"] .note-hl  { background: linear-gradient(transparent 55%, rgba(135, 170, 210, 0.48) 55%); }
-    .card[data-player="keria"] .note-hl { background: linear-gradient(transparent 55%, rgba(220, 150, 130, 0.45) 55%); }
+    .note-hl::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      height: 45%;
+      border-radius: 5px;
+      background: rgba(255, 224, 130, 0.78);
+      z-index: -1;
+    }
+    .card[data-player="doran"] .note-hl::before { background: rgba(217, 155, 102, 0.45); }
+    .card[data-player="oner"] .note-hl::before  { background: rgba(235, 195, 75, 0.5); }
+    .card[data-player="faker"] .note-hl::before { background: rgba(160, 165, 175, 0.42); }
+    .card[data-player="peyz"] .note-hl::before  { background: rgba(135, 170, 210, 0.48); }
+    .card[data-player="keria"] .note-hl::before { background: rgba(220, 150, 130, 0.45); }
 
 
     /* === 暱稱與日期列 === */
@@ -1210,10 +1223,6 @@
               <input type="checkbox" id="isVarInput">
               <label for="isVarInput">變體</label>
             </div>
-            <div class="checkbox-group" id="hideImgCheckboxWrap" title="勾選後單字卡不會顯示圖片">
-              <input type="checkbox" id="hideImgInput">
-              <label for="hideImgInput">藏圖</label>
-            </div>
           </div>
             <div class="pos-row">
             <label class="checkbox-group"><input type="checkbox" name="pos" value="N."> N.</label>
@@ -1262,9 +1271,14 @@
           <textarea id="remarkInput" placeholder="可紀錄文法、語氣解析或補充說明..."></textarea>
         </div>
         <div class="form-group">
-          <label>出處</label>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label style="margin-bottom:0;">出處</label>
+            <div class="checkbox-group" id="hideImgCheckboxWrap" title="勾選後單字卡不會顯示圖片" style="flex:none; padding:4px 10px;">
+              <input type="checkbox" id="hideImgInput">
+              <label for="hideImgInput">藏圖</label>
+            </div>
+          </div>
           <input type="file" id="imageFileInput" accept="image/*" style="margin-bottom: 6px; font-size: 0.85rem;">
-          <input type="text" id="imageUrlInput" placeholder="或貼上圖片網址 (https://...)">
           <div class="img-crop-wrap" id="imgCropWrap">
             <div class="crop-viewport" id="cropViewport">
               <img id="cropImg" src="" alt="裁切預覽">
@@ -2465,9 +2479,7 @@
 
         if (card.image) {
           const isLocal = card.image.startsWith('data:');
-          if (!isLocal && card.image.startsWith('http')) {
-            document.getElementById('imageUrlInput').value = card.image;
-          }
+
           loadCropImage(card.image, isLocal);
         }
       } else {
@@ -2481,7 +2493,6 @@
       currentImageData = '';
       isCroppedLocal = false;
       document.getElementById('imageFileInput').value = '';
-      document.getElementById('imageUrlInput').value = '';
       cropImg.src = '';
       document.getElementById('imgCropWrap').style.display = 'none';
     }
@@ -2521,20 +2532,9 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
-        document.getElementById('imageUrlInput').value = '';
-        loadCropImage(ev.target.result, true);
+      loadCropImage(ev.target.result, true);
       };
       reader.readAsDataURL(file);
-    });
-
-    document.getElementById('imageUrlInput').addEventListener('input', () => {
-      const url = document.getElementById('imageUrlInput').value.trim();
-      if (url) {
-        document.getElementById('imageFileInput').value = '';
-        loadCropImage(url, false);
-      } else {
-        clearImage();
-      }
     });
 
     document.getElementById('cardForm').addEventListener('submit', (e) => {
