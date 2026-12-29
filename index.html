@@ -538,6 +538,32 @@
     .card[data-player="keria"] .note-hl::before { background: rgba(220, 150, 130, 0.45); }
 
 
+    /* === 氣泡內自動連結其他單字卡（圓點底線 + 選手淡色） === */
+    .note-link {
+      text-decoration: underline dotted 2px rgba(107, 129, 140, 0.55);
+      text-underline-offset: 4px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background 0.15s ease, text-decoration-color 0.15s ease;
+    }
+    .card[data-player="doran"] .note-link { text-decoration-color: rgba(138, 90, 59, 0.5); }
+    .card[data-player="oner"] .note-link  { text-decoration-color: rgba(176, 125, 43, 0.55); }
+    .card[data-player="faker"] .note-link { text-decoration-color: rgba(110, 112, 115, 0.52); }
+    .card[data-player="peyz"] .note-link  { text-decoration-color: rgba(94, 120, 153, 0.55); }
+    .card[data-player="keria"] .note-link { text-decoration-color: rgba(122, 84, 66, 0.5); }
+
+    .note-link:hover,
+    .note-link:active {
+      background: rgba(107, 129, 140, 0.1);
+    }
+    .card[data-player="doran"] .note-link:active { background: rgba(138, 90, 59, 0.12); }
+    .card[data-player="oner"] .note-link:active  { background: rgba(176, 125, 43, 0.14); }
+    .card[data-player="faker"] .note-link:active { background: rgba(110, 112, 115, 0.12); }
+    .card[data-player="peyz"] .note-link:active  { background: rgba(94, 120, 153, 0.14); }
+    .card[data-player="keria"] .note-link:active { background: rgba(122, 84, 66, 0.12); }
+
+
+
     /* === 暱稱與日期列 === */
     .note-header {
       display: flex;
@@ -1799,18 +1825,51 @@
             : '';
 
           const cleanTime = (card.bubbleTime || '').trim();
-          // 自動把「韓文單字」或 **重點** 標上螢光筆
+          // 自動把「韓文單字」或 **重點** 標上螢光筆，並自動連結其他已存在的單字卡
           const highlightLine = (rawLine) => {
-            let safe = escapeHtml(rawLine);
-            // 1. 手動用 **關鍵字** 包起來高亮（適合文法，例如 **이라네요**）
-            safe = safe.replace(/\*\*(.+?)\*\*/g, '<span class="note-hl">$1</span>');
-            // 2. 沒手動寫 ** 的話，自動抓「韓文」欄位高亮（適合一般單字，例如 팝업）
-            const w = (card.word || '').trim();
-            if (w && !rawLine.includes('**') && !w.startsWith('-')) {
-              const escapedW = escapeHtml(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-              safe = safe.replace(new RegExp(escapedW, 'g'), '<span class="note-hl">$&</span>');
+            const currentWord = (card.word || '').trim();
+            // 1. 先處理手動 **關鍵字** 或本卡韓文單字的螢光筆，用佔位符暫存避免跟連結衝突
+            const placeholders = [];
+            const saveHl = (text) => {
+              const token = `\x00HL${placeholders.length}\x00`;
+              placeholders.push(`<span class="note-hl">${text}</span>`);
+              return token;
+            };
+
+            let text = escapeHtml(rawLine);
+            text = text.replace(/\*\*(.+?)\*\*/g, (_, inner) => saveHl(inner));
+
+            if (currentWord && !rawLine.includes('**') && !currentWord.startsWith('-')) {
+              const escapedW = escapeHtml(currentWord).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              text = text.replace(new RegExp(escapedW, 'g'), (match) => saveHl(match));
             }
-            return safe;
+
+            // 2. 建立可連結的其他單字清單（長詞優先比對，排除自己、排除 - 開頭的文法、至少 2 個字避免亂配對）
+            const linkCandidates = state.cards
+              .filter(c => {
+                if (!c || c.id === card.id) return false;
+                const w = (c.word || '').trim();
+                return w.length >= 2 && !w.startsWith('-');
+              })
+              .sort((a, b) => (b.word || '').trim().length - (a.word || '').trim().length);
+
+            linkCandidates.forEach(target => {
+              const tw = escapeHtml((target.word || '').trim());
+              if (!text.includes(tw)) return;
+              const escapedTw = tw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              const token = `\x00LK${placeholders.length}\x00`;
+              let matched = false;
+              text = text.replace(new RegExp(escapedTw, 'g'), () => {
+                matched = true;
+                return token;
+              });
+              if (matched) {
+                placeholders.push(`<span class="note-link" data-link-id="${escapeHtml(target.id)}" title="點擊查看「${tw}」">${tw}</span>`);
+              }
+            });
+
+            // 3. 把暫存的螢光筆與連結標籤還原
+            return text.replace(/\x00(?:HL|LK)(\d+)\x00/g, (_, idx) => placeholders[Number(idx)]);
           };
 
           const bubblesHtml = lines.map((line, i) => {
@@ -1866,6 +1925,20 @@
         </div>
         ${footerHtml}
       `;
+
+      // 點擊氣泡內的圓點底線單字，彈出對應的單字卡預覽
+      el.querySelectorAll('.note-link').forEach(linkEl => {
+        linkEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const targetId = linkEl.dataset.linkId;
+          const targetCard = state.cards.find(c => c.id === targetId);
+          if (!targetCard) return;
+          const container = document.getElementById('randomCardContainer');
+          container.innerHTML = '';
+          container.appendChild(buildCardElement(targetCard, false));
+          randomModal.classList.add('open');
+        });
+      });
 
       const cardImg = el.querySelector('.card-img');
       if (cardImg) {
