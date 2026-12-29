@@ -398,7 +398,20 @@
     .card-abbr-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 16px; background: var(--abbr-bg); color: var(--abbr-text); }
     .card-var-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 16px; background: var(--var-bg); color: var(--var-text); }
     .card-idiom-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 16px; background: var(--idiom-bg); color: var(--idiom-text); }
-    .card-pos-badge { font-size: 0.71rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: rgba(107, 129, 140, 0.14); color: var(--text-main); }
+        .card-pos-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 5px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      border-radius: 50%;
+      background: rgba(107, 129, 140, 0.16);
+      color: var(--text-main);
+      border: 1px solid rgba(107, 129, 140, 0.25);
+    }
     .card-tag-badge { font-size: 0.71rem; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: rgba(255, 255, 255, 0.65); color: var(--text-main); cursor: pointer; }
     .card-tag-badge:hover { background: rgba(255, 255, 255, 0.9); }
 
@@ -451,8 +464,9 @@
     .card-note-row {
       display: flex;
       align-items: flex-start;
-      gap: 9px;
+      gap: 8px;
       margin-top: 6px;
+      margin-left: -6px;
     }
     .note-avatar-img {
       width: 36px;
@@ -468,7 +482,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 5px;
+      gap: 3px;
       flex: 1;
       min-width: 0;
     }
@@ -567,11 +581,23 @@
       width: 100%;
       max-width: 460px;
       max-height: 90vh;
+      max-height: 90dvh;
       overflow-y: auto;
       border-radius: 18px;
       padding: 20px;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 600px) {
+      .modal-overlay {
+        align-items: flex-start;
+        padding: 12px 10px;
+      }
+      .modal {
+        max-height: calc(100dvh - 24px);
+        padding: 18px 16px 380px;
+      }
     }
     .modal h2 { font-size: 1.18rem; margin-bottom: 14px; }
     .form-group { margin-bottom: 12px; }
@@ -1123,7 +1149,10 @@
         <option value="all">全部詞彙</option>
         <option value="abbr">僅顯示縮略語</option>
         <option value="var">僅顯示變體</option>
-        <option value="idiom">僅顯示慣用語</option>
+        <option value="pos:N.">詞性：N.</option>
+        <option value="pos:V.">詞性：V.</option>
+        <option value="pos:A.">詞性：A.</option>
+        <option value="pos:Adv.">詞性：Adv.</option>
         <option value="normal">一般詞彙</option>
       </select>
       <select id="sortOrder" title="排序方式">
@@ -1160,17 +1189,12 @@
               <input type="checkbox" id="isVarInput">
               <label for="isVarInput">變體</label>
             </div>
-            <div class="checkbox-group" id="idiomCheckboxWrap">
-              <input type="checkbox" id="isIdiomInput">
-              <label for="isIdiomInput">慣用語</label>
-            </div>
           </div>
           <div class="pos-row">
             <label class="checkbox-group"><input type="checkbox" name="pos" value="N."> N.</label>
             <label class="checkbox-group"><input type="checkbox" name="pos" value="V."> V.</label>
             <label class="checkbox-group"><input type="checkbox" name="pos" value="A."> A.</label>
             <label class="checkbox-group"><input type="checkbox" name="pos" value="Adv."> Adv.</label>
-            <label class="checkbox-group"><input type="checkbox" name="pos" value="片語"> 片語</label>
           </div>
         </div>
         <div class="form-group">
@@ -1765,11 +1789,10 @@
         ${card.image ? `<img class="card-img" src="${card.image}" alt="${escapeHtml(card.word)}" title="點擊放大檢視">` : ''}
         <div class="card-body">
           <div class="card-badges">
+            ${posHtml}
             <span class="card-category">${escapeHtml(card.category || '未分類')}</span>
             ${card.isAbbr ? `<span class="card-abbr-badge">縮略語</span>` : ''}
             ${card.isVar ? `<span class="card-var-badge">變體</span>` : ''}
-            ${card.isIdiom ? `<span class="card-idiom-badge">慣用語</span>` : ''}
-            ${posHtml}
             ${tagsHtml}
           </div>
           <div class="card-main-row">
@@ -1813,10 +1836,11 @@
         const isVar = Boolean(card.isVar);
         const isIdiom = Boolean(card.isIdiom);
         const cardTags = Array.isArray(card.tags) ? card.tags : [];
+        const cardPos = Array.isArray(card.pos) ? card.pos : [];
         const matchTag = filterTag === 'all' ||
           (filterTag === 'abbr' && isAbbr) ||
           (filterTag === 'var' && isVar) ||
-          (filterTag === 'idiom' && isIdiom) ||
+          (filterTag.startsWith('pos:') && cardPos.includes(filterTag.slice(4))) ||
           (filterTag === 'normal' && !isAbbr && !isVar && !isIdiom);
         const matchChosung = activeChosung === 'all' || getFirstChosung(card.word) === activeChosung;
         const matchPillTag = activeTagFilter === 'all' || (() => {
@@ -2312,7 +2336,6 @@
         word: document.getElementById('wordInput').value,
         isAbbr: document.getElementById('isAbbrInput').checked,
         isVar: document.getElementById('isVarInput').checked,
-        isIdiom: document.getElementById('isIdiomInput').checked,
         pos: [...document.querySelectorAll('input[name="pos"]:checked')].map(cb => cb.value),
         tags: [...currentCardTags],
         origin: document.getElementById('originInput').value,
@@ -2334,7 +2357,7 @@
         document.getElementById('wordInput').value = d.word || '';
         document.getElementById('isAbbrInput').checked = Boolean(d.isAbbr);
         document.getElementById('isVarInput').checked = Boolean(d.isVar);
-        document.getElementById('isIdiomInput').checked = Boolean(d.isIdiom);
+       
         const savedPos = Array.isArray(d.pos) ? d.pos : [];
         document.querySelectorAll('input[name="pos"]').forEach(cb => {
           cb.checked = savedPos.includes(cb.value);
@@ -2368,7 +2391,6 @@
       document.getElementById('editCardId').value = '';
       document.getElementById('isAbbrInput').checked = false;
       document.getElementById('isVarInput').checked = false;
-      document.getElementById('isIdiomInput').checked = false;
       document.querySelectorAll('input[name="pos"]').forEach(cb => { cb.checked = false; });
       document.getElementById('tagTypingInput').value = '';
     document.getElementById('cardModal').classList.add('open');
@@ -2384,7 +2406,6 @@
         document.getElementById('wordInput').value = card.word;
         document.getElementById('isAbbrInput').checked = Boolean(card.isAbbr);
         document.getElementById('isVarInput').checked = Boolean(card.isVar);
-        document.getElementById('isIdiomInput').checked = Boolean(card.isIdiom);
         const savedPos = Array.isArray(card.pos) ? card.pos : [];
         document.querySelectorAll('input[name="pos"]').forEach(cb => {
           cb.checked = savedPos.includes(cb.value);
@@ -2443,12 +2464,6 @@
         cb.checked = !cb.checked;
       }
     });
-    document.getElementById('idiomCheckboxWrap').addEventListener('click', (e) => {
-      if (e.target.id !== 'isIdiomInput' && e.target.tagName !== 'LABEL') {
-        const cb = document.getElementById('isIdiomInput');
-        cb.checked = !cb.checked;
-      }
-    });
 
     document.getElementById('imageFileInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
@@ -2487,7 +2502,6 @@
         word: document.getElementById('wordInput').value.trim(),
         isAbbr: document.getElementById('isAbbrInput').checked,
         isVar: document.getElementById('isVarInput').checked,
-        isIdiom: document.getElementById('isIdiomInput').checked,
         pos: [...document.querySelectorAll('input[name="pos"]:checked')].map(cb => cb.value),
         tags: [...currentCardTags],
         origin: document.getElementById('originInput').value.trim(),
