@@ -355,7 +355,7 @@
       }
       header h1,
       #siteTitleText {
-        font-size: 2.3rem;
+        font-size: 2.5rem;
       }
     }
 
@@ -1119,13 +1119,13 @@
     }
     .quote-kr {
       font-family: "GriunOksooni", "Noto Sans TC", sans-serif;
-      font-size: 1.7rem;
-      line-height: 1.45;
+      font-size: 1.65rem;
+      line-height: 1.2;
       word-break: keep-all;
     }
     .quote-zh {
       font-family: "ChenYu", "Noto Sans TC", sans-serif;
-      font-size: 1.1rem;
+      font-size: 1.2rem;
       line-height: 1.55;
       color: rgba(255, 255, 255, 0.9);
       font-weight: 700;
@@ -1921,10 +1921,12 @@
 
       const footerHtml = showActions
         ? `<div class="card-footer admin-only">
+            <button class="btn-outline btn-dup" data-id="${card.id}" style="margin-right: auto;">複製</button>
             <button class="btn-outline btn-edit" data-id="${card.id}">編輯</button>
             <button class="btn-danger btn-del" data-id="${card.id}">刪除</button>
           </div>`
         : '';
+
 
       el.innerHTML = `
         ${(card.image && !card.hideImg) ? `<img class="card-img" src="${card.image}" alt="${escapeHtml(card.word)}" title="點擊放大檢視">` : ''}
@@ -1977,6 +1979,7 @@ document.getElementById('btnDrawAgain').style.display = 'none';
             renderCards();
           });
         });
+        el.querySelector('.btn-dup').addEventListener('click', () => duplicateCard(card.id));
         el.querySelector('.btn-edit').addEventListener('click', () => openCardModal(card.id));
         el.querySelector('.btn-del').addEventListener('click', () => deleteCard(card.id));
       }
@@ -2684,13 +2687,24 @@ document.getElementById('btnDrawAgain').style.display = 'none';
       pushState();
     });
 
-    function deleteCard(id) {
+    function duplicateCard(id) {
       if (!isAdmin) return;
-      if (!confirm('確定要刪除這張單字卡嗎？')) return;
-      state.cards = state.cards.filter(c => c.id !== id);
+      const card = state.cards.find(c => c.id === id);
+      if (!card) return;
+      // 深層複製一份全新的卡片物件，並給它新的 id
+      const copy = JSON.parse(JSON.stringify(card));
+      copy.id = 'card-' + Date.now();
+      // 直接插在原本那張卡片的正下方（方便馬上看到並編輯）
+      const idx = state.cards.findIndex(c => c.id === id);
+      if (idx !== -1) {
+        state.cards.splice(idx + 1, 0, copy);
+      } else {
+        state.cards.unshift(copy);
+      }
       renderCards();
       pushState();
     }
+
 
     function renderCategoryList() {
       const list = document.getElementById('categoryList');
