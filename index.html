@@ -1126,7 +1126,7 @@
     .quote-zh {
       font-family: "ChenYu", "Noto Sans TC", sans-serif;
       font-size: 1.2rem;
-      line-height: 1.55;
+      line-height: 1.45;
       color: rgba(255, 255, 255, 0.9);
       font-weight: 700;
       -webkit-text-stroke: 0.4px rgba(255, 255, 255, 0.9);
@@ -1850,7 +1850,12 @@
 
             let text = escapeHtml(rawLine);
 
-            // (A) 先處理手動指定的連結：[[顯示文字|目標單字]]
+// (A) 先處理手動指定的連結：[[顯示文字|目標單字]]
+            const normalizeKey = (s) => String(s || '')
+              .normalize('NFKC')      // 統一全形/半形與韓文相容字母編碼
+              .replace(/\s+/g, '')    // 忽略所有空白（中間、前後都不管）
+              .trim();
+
             text = text.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, display, targetWord) => {
               const cleanTarget = targetWord.trim();
               const targetCard = state.cards.find(c => (c.word || '').trim() === cleanTarget);
