@@ -1193,7 +1193,13 @@
       .t1-card-btn {
         width: 100px;   
         height: 138px; /* 維持約 1 : 1.53 的比例（寬度 × 1.53）才不會拉扁 */
+      }
+      header h1,
+      #siteTitleText {
+        -webkit-text-stroke: 0.2px var(--text-main);
+      }
     }
+
 
 
   </style>
@@ -1885,7 +1891,8 @@
 
             text = text.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, display, targetWord) => {
               const cleanTarget = targetWord.trim();
-              const targetCard = state.cards.find(c => (c.word || '').trim() === cleanTarget);
+              const targetKey = normalizeKey(cleanTarget);
+              const targetCard = state.cards.find(c => normalizeKey(c.word) === targetKey);
               if (targetCard) {
                 return saveToken('LK', `<span class="note-link" data-link-id="${escapeHtml(targetCard.id)}" title="點擊查看「${escapeHtml(cleanTarget)}」">${display}</span>`);
               }
@@ -2724,6 +2731,14 @@ document.getElementById('btnDrawAgain').style.display = 'none';
       renderCards();
       pushState();
     });
+
+    function deleteCard(id) {
+      if (!isAdmin) return;
+      if (!confirm('確定要刪除這張單字卡嗎？')) return;
+      state.cards = state.cards.filter(c => c.id !== id);
+      renderCards();
+      pushState();
+    }
 
     function duplicateCard(id) {
       if (!isAdmin) return;
