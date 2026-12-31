@@ -1181,15 +1181,25 @@
       }
       .card-remark {
         font-size: 0.65rem;
+        transform: scale(0.9);
+        transform-origin: left top;
       }
 
       /* 泡泡日期與時間 */
       .note-date {
-        font-size: 0.45rem;  
+        font-size: 12px;
+        display: inline-block;
+        transform: scale(0.8);          /* 0.75 約等於 9px，想更小可改 0.7 */
+        transform-origin: left bottom;   /* 從左下角縮，才不會飄走 */
       }
       .note-time {
-        font-size: 0.4rem;  
+        font-size: 12px;
+        display: inline-block;
+        transform: scale(0.75);           /* 0.7 約等於 8.4px，想更小可改 0.65 */
+        transform-origin: left bottom;
+        padding-bottom: 1px;
       }
+
       .t1-card-btn {
         width: 100px;   
         height: 138px; /* 維持約 1 : 1.53 的比例（寬度 × 1.53）才不會拉扁 */
