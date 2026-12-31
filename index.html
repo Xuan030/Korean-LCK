@@ -1852,8 +1852,9 @@
 
 // (A) 先處理手動指定的連結：[[顯示文字|目標單字]]
             const normalizeKey = (s) => String(s || '')
-              .normalize('NFKC')      // 統一全形/半形與韓文相容字母編碼
-              .replace(/\s+/g, '')    // 忽略所有空白（中間、前後都不管）
+              .normalize('NFKC')                        // 統一全形/半形與韓文編碼
+              .replace(/[\u200B-\u200F\u2060\uFEFF]/g, '') // 清除所有看不見的隱形字元
+              .replace(/\s+/g, '')                      // 忽略所有空白
               .trim();
 
             text = text.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, display, targetWord) => {
