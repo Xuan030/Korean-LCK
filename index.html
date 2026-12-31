@@ -1170,6 +1170,32 @@
       }
     }
 
+    /* === 電腦版專屬：語錄卡片加大 & 字體微調 === */
+    @media (min-width: 601px) {
+      #quoteModal .random-modal-box {
+        max-width: 500px;
+      }
+      #quoteModal .quote-card {
+        min-height: 280px;
+        padding: 36px 32px 54px;
+      }
+      .card-remark {
+        font-size: 0.72rem;
+      }
+
+      /* 泡泡日期與時間 */
+      .note-date {
+        font-size: 0.6rem;  
+      }
+      .note-time {
+        font-size: 0.5rem;  
+      }
+      .t1-card-btn {
+        width: 100px;   
+        height: 138px; /* 維持約 1 : 1.53 的比例（寬度 × 1.53）才不會拉扁 */
+    }
+
+
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
