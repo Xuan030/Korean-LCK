@@ -26,10 +26,8 @@
     }
     .result-count strong {
       color: var(--primary);
-      font-size: 12px;
-      transform: scale(0.85);
+      font-size: inherit; 
     }
-
 
     /* === 匯入自訂字體（路徑：字體/） === */
     @font-face {
@@ -1180,9 +1178,9 @@
 
       .note-avatar-img { width: 45px; height: 45px; }
       .note-nickname { font-size: 1rem; }
-      .note-date { font-size: 0.65rem; }
-      .note-bubble { font-size: 1.08rem; }
-      .note-time { font-size: 0.55rem; }
+      .note-date { font-size: 0.7rem; }
+      .note-bubble { font-size: 1.1rem; }
+      .note-time { font-size: 0.6rem; }
 .quote-kr {
         font-size: 1.6rem;
       }
@@ -1190,10 +1188,12 @@
         font-size: 1.2rem;
       }
       .result-count {
-        font-size: 1rem;         /* 總數大小 */
+        font-size: 0.9rem;         /* 總數大小 */
+        margin-top: 20px;          /* 往下移的距離 */
+        margin-bottom: 4px;        /* 跟下方第一張卡片的距離 */
       }
       .result-count strong {
-        font-size: 1rem;      /* 主要張數的大小 */
+        font-size: 0.9rem;         /* 主要張數的大小 */
       }
     }
 
